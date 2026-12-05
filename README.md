@@ -1,4 +1,4 @@
-# 2C · Projetos — Pacote de reprodutibilidade (TCC)
+# 2C · Projetos — TCC
 
 Gerador híbrido de cronogramas para projetos HCM do Senior Sistemas: regras determinísticas combinadas com um modelo de linguagem para planejamento de agendas, ajustes e orientações ao Gerente de Projetos.
 
