@@ -1,6 +1,6 @@
 # 2C · Projetos — TCC
 
-Gerador híbrido de cronogramas para projetos HCM do Senior Sistemas: regras determinísticas combinadas com um modelo de linguagem para planejamento de agendas, ajustes e orientações ao Gerente de Projetos.
+Gerador híbrido de cronogramas para projetos HCM do Senior Sistemas: regras determinísticas combinadas com um modelo de linguagem (Lovable AI Gateway, Structured Outputs com Zod) para planejamento de agendas, ajustes e orientações ao Gerente de Projetos.
 
 ## Conteúdo
 - `prompts/` — prompts de sistema e usuário, regras e esquemas de saída usados pela IA; `historico-alteracoes-prompts.diff` traz a evolução datada de cada versão.
