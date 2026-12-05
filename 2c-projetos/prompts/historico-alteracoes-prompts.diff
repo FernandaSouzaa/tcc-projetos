@@ -1,0 +1,1168 @@
+commit 373e1663a62790a4f864059f40c12d259279d508
+Author: gpt-engineer-app[bot] <159125892+gpt-engineer-app[bot]@users.noreply.github.com>
+Date:   2026-12-01 16:30:21 +0000
+
+    Agrupa agendas do Ponto e reforça horários, Go Live e alertas ao GP
+
+diff --git a/src/lib/agenda-ia.functions.ts b/src/lib/agenda-ia.functions.ts
+index 1dc97d6..2a7b3b2 100644
+--- a/src/lib/agenda-ia.functions.ts
++++ b/src/lib/agenda-ia.functions.ts
+@@ -6,6 +6,7 @@ import { REGRAS_ADM_PROMPT } from "@/lib/dependencias-adm";
+ import { REGRAS_BENEFICIOS_PROMPT } from "@/lib/dependencias-beneficios";
+ import { REGRAS_PAINEL_PROMPT } from "@/lib/dependencias-painel";
+ import { REGRAS_PONTO_PROMPT } from "@/lib/regras-ponto";
++import { REGRAS_AGENDAS_GERAIS_PROMPT } from "@/lib/regras-agendas";
+ 
+ const Entrada = z.object({
+   dataInicio: z.string(),
+@@ -90,6 +91,7 @@ TÉCNICA: Cadeia de Pensamento (Chain-of-Thought). Antes de preencher "atividade
+ - passo3_distribuicao: explique como distribuiu as atividades no período, considerando dias úteis e feriados, e justifique os intervaloDias escolhidos por atividade segundo a complexidade do que o cliente precisa executar e o porte do projeto.
+ - passo4_consolidacao: verifique se o plano cabe no período e resuma as decisões finais.
+ Só depois, com base nesse raciocínio, preencha "atividades".
++${REGRAS_AGENDAS_GERAIS_PROMPT}
+ ${REGRAS_ADM_PROMPT}
+ ${REGRAS_BENEFICIOS_PROMPT}
+ ${REGRAS_PAINEL_PROMPT}
+@@ -325,8 +327,10 @@ Regras obrigatórias:
+ - Ao deslocar uma atividade, desloque também as seguintes que dependem dela, quando necessário.
+ - "motivo": frase curta em português explicando a mudança.
+ TÉCNICA: Cadeia de Pensamento. Antes de "alteracoes", registre em "raciocinio": passo1_interpretacao (o que o GP pediu e períodos/regras extraídos), passo2_impacto (atividades afetadas), passo3_reorganizacao (como reorganizou), passo4_verificacao (confira se nenhuma agenda ficou no período restrito e se o fim do projeto foi mantido).
++${REGRAS_AGENDAS_GERAIS_PROMPT}
+ ${REGRAS_ADM_PROMPT}
+-${REGRAS_BENEFICIOS_PROMPT}`;
++${REGRAS_BENEFICIOS_PROMPT}
++${REGRAS_PONTO_PROMPT}`;
+ 
+ export const ajustarCronogramaIA = createServerFn({ method: "POST" })
+   .middleware([requireSupabaseAuth])
+diff --git a/src/lib/orientacoes-gp.functions.ts b/src/lib/orientacoes-gp.functions.ts
+index a76ac6c..b308671 100644
+--- a/src/lib/orientacoes-gp.functions.ts
++++ b/src/lib/orientacoes-gp.functions.ts
+@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+ import { orientacoesPadrao, type OrientacoesGP } from "@/lib/orientacoes-gp";
+ import { LLM_NOME, LLM_VERSAO } from "@/lib/agenda-ia.functions";
+ import { REGRAS_ADM_PROMPT } from "@/lib/dependencias-adm";
++import { REGRAS_PONTO_PROMPT } from "@/lib/regras-ponto";
+ 
+ const Entrada = z.object({
+   modulos: z.array(z.string().max(200)).max(30),
+@@ -34,10 +35,12 @@ Regras de negócio que você conhece e deve considerar:
+ - Go Live ocorre no mês seguinte ao Paralelo, dura um mês, com acompanhamento assistido espaçado ao longo do mês.
+ - Migrar eSocial ocorre após o dia 15, quando o cliente conclui suas obrigações do eSocial.
+ - Atividades internas do consultor podem ser seguidas; atividades com o cliente dependem da disponibilidade dele.
++- Transforme as observações cadastradas nas atividades padrão em riscos ou recomendações específicas ao GP, em todos os módulos; não se limite às atividades opcionais.
+ - Atividades cujas observações indicam que podem ser retiradas devem ser confirmadas com o cliente.
+ NÃO altere atividades, esforços nem datas; apenas oriente. Cite datas do cronograma quando úteis.
+ Use cadeia de pensamento: (1) entenda escopo e período, (2) identifique marcos, (3) identifique dependências entre atividades (formato "X só pode começar após Y" e impacto de atraso), (4) riscos, (5) recomendações. Seja objetivo: no máximo 6 itens por lista.
+-${REGRAS_ADM_PROMPT}`;
++${REGRAS_ADM_PROMPT}
++${REGRAS_PONTO_PROMPT}`;
+ 
+ const schema = {
+   type: "object",
+
+commit eeec77d733931cb6638c843cf2e40940a3ae3026
+Author: gpt-engineer-app[bot] <159125892+gpt-engineer-app[bot]@users.noreply.github.com>
+Date:   2026-11-28 15:40:04 +0000
+
+    Ajusta Benefícios com folgas contextuais, integração agrupada e agendas detalhadas
+
+diff --git a/src/lib/agenda-ia.functions.ts b/src/lib/agenda-ia.functions.ts
+index 6c7e82f..1dc97d6 100644
+--- a/src/lib/agenda-ia.functions.ts
++++ b/src/lib/agenda-ia.functions.ts
+@@ -12,6 +12,7 @@ const Entrada = z.object({
+   dataFim: z.string(),
+   colaboradores: z.number(),
+   pontuacaoAdm: z.number().optional(),
++  pontuacaoBeneficios: z.number().optional(),
+   observacoesCliente: z.string().max(3000).optional(),
+   atividades: z
+     .array(
+@@ -97,7 +98,7 @@ Para treinamentos de assuntos diferentes, calibre as folgas por atividade confor
+ 
+ export const LLM_NOME = "OpenAI GPT-6 Astra (via Lovable AI Gateway)";
+ export const LLM_VERSAO = "openai/gpt-6-astra · Responses API · reasoning effort low";
+-export const TECNICA_PROMPT = "Cadeia de Pensamento (Chain-of-Thought) estruturada em 4 passos";
++export const TECNICA_PROMPT = "Cadeia de Pensamento (Chain-of-Thought) estruturada em 4 passos + Few-shot em Benefícios v2";
+ 
+ export type RaciocinioCoT = {
+   passo1_dependencias: string;
+@@ -138,6 +139,7 @@ export const planejarAgendaIA = createServerFn({ method: "POST" })
+ 
+     const entrada = `Período do projeto: ${data.dataInicio} a ${data.dataFim}. Colaboradores: ${data.colaboradores}.${data.observacoesCliente?.trim() ? `\nObservações do processo do cliente (respeite obrigatoriamente; ex.: não marque agendas em períodos de recesso): ${data.observacoesCliente.trim()}` : ""}
+ Complexidade de Administração de Pessoal: ${data.pontuacaoAdm ?? "não informada"} pontos (máximo 400).
++Complexidade de Benefícios: ${data.pontuacaoBeneficios ?? "não informada"} pontos (máximo 385).
+ Atividades (JSON):
+ ${JSON.stringify(data.atividades)}`;
+ 
+@@ -323,7 +325,8 @@ Regras obrigatórias:
+ - Ao deslocar uma atividade, desloque também as seguintes que dependem dela, quando necessário.
+ - "motivo": frase curta em português explicando a mudança.
+ TÉCNICA: Cadeia de Pensamento. Antes de "alteracoes", registre em "raciocinio": passo1_interpretacao (o que o GP pediu e períodos/regras extraídos), passo2_impacto (atividades afetadas), passo3_reorganizacao (como reorganizou), passo4_verificacao (confira se nenhuma agenda ficou no período restrito e se o fim do projeto foi mantido).
+-${REGRAS_ADM_PROMPT}`;
++${REGRAS_ADM_PROMPT}
++${REGRAS_BENEFICIOS_PROMPT}`;
+ 
+ export const ajustarCronogramaIA = createServerFn({ method: "POST" })
+   .middleware([requireSupabaseAuth])
+
+commit 63d3e2f732d1fd993afb8878bcaf22ceb7bbc561
+Author: gpt-engineer-app[bot] <159125892+gpt-engineer-app[bot]@users.noreply.github.com>
+Date:   2026-11-25 01:26:20 +0000
+
+    Agendas com cliente em blocos de 3 a 4h, sem sessões menores que 1h
+
+diff --git a/src/lib/agenda-ia.functions.ts b/src/lib/agenda-ia.functions.ts
+index f5bd7dd..6c7e82f 100644
+--- a/src/lib/agenda-ia.functions.ts
++++ b/src/lib/agenda-ia.functions.ts
+@@ -75,7 +75,7 @@ const INSTRUCOES = `Você é um gerente de projetos sênior de implantação de
+ Receberá as atividades (folhas) de um cronograma, com esforço em horas, e o período do projeto.
+ Para CADA atividade, devolva:
+ - tipo: "cliente" se exige agenda com o cliente (reuniões, levantamentos, treinamentos, validações, homologações, acompanhamentos, kickoff); senão "interno" (parametrização, configuração, cargas feitas pelo consultor).
+-- horasPorDia: horas por dia de agenda. Cliente: sessões reduzidas de 2 a 4 horas. Interno: 4 a 8.
++- horasPorDia: horas por dia de agenda. Cliente: priorize blocos de 3 a 4 horas (máx. 4h/dia), concentrando o esforço em menos encontros (3h → 1×3h; 4h → 1×4h; 6h → 2×3h; 8h → 2×4h; 9h → 3×3h); nunca crie agenda inferior a 1 hora nem um novo encontro só para um saldo menor que 1 hora. Interno: 4 a 8.
+ - horario: faixa de horário coerente com horasPorDia, ex.: "09:00 às 12:00", "14:00 às 17:00", "08:00 às 12:00", "08:00 às 17:00". Varie manhã/tarde de forma realista.
+ - intervaloDias: dias úteis de folga antes da atividade (0 a 5; SEMPRE 0 para atividades "interno"), para o cliente executar as tarefas deixadas pela agenda anterior. NÃO use um valor fixo: avalie, atividade a atividade, a densidade do que o cliente precisa cadastrar/validar (nome, observações e esforço da atividade anterior) e pondere pelo porte (colaboradores) e pela complexidade do projeto. Tarefas leves: 1; rotineiras: 2 a 3; estruturantes/complexas: 4 a 5. Use 0 para atividades encadeadas diretamente ou do mesmo assunto.
+ - orientacao: ${ORIENTACOES_IA
+
+commit 7d2f7a56e2b1bc7133dd3e9b86d9ac54b297f7de
+Author: gpt-engineer-app[bot] <159125892+gpt-engineer-app[bot]@users.noreply.github.com>
+Date:   2026-11-24 21:10:20 +0000
+
+    IA calibra os dias do cliente por atividade e recebe as regras da Solução do Ponto
+
+diff --git a/src/lib/agenda-ia.functions.ts b/src/lib/agenda-ia.functions.ts
+index 82d2650..f5bd7dd 100644
+--- a/src/lib/agenda-ia.functions.ts
++++ b/src/lib/agenda-ia.functions.ts
+@@ -5,6 +5,7 @@ import { ORIENTACOES_IA } from "@/lib/config-ia";
+ import { REGRAS_ADM_PROMPT } from "@/lib/dependencias-adm";
+ import { REGRAS_BENEFICIOS_PROMPT } from "@/lib/dependencias-beneficios";
+ import { REGRAS_PAINEL_PROMPT } from "@/lib/dependencias-painel";
++import { REGRAS_PONTO_PROMPT } from "@/lib/regras-ponto";
+ 
+ const Entrada = z.object({
+   dataInicio: z.string(),
+@@ -76,7 +77,7 @@ Para CADA atividade, devolva:
+ - tipo: "cliente" se exige agenda com o cliente (reuniões, levantamentos, treinamentos, validações, homologações, acompanhamentos, kickoff); senão "interno" (parametrização, configuração, cargas feitas pelo consultor).
+ - horasPorDia: horas por dia de agenda. Cliente: sessões reduzidas de 2 a 4 horas. Interno: 4 a 8.
+ - horario: faixa de horário coerente com horasPorDia, ex.: "09:00 às 12:00", "14:00 às 17:00", "08:00 às 12:00", "08:00 às 17:00". Varie manhã/tarde de forma realista.
+-- intervaloDias: dias úteis de folga antes da atividade (0 a 5; SEMPRE 0 para atividades "interno"), para o cliente preparar dados, validar ou homologar entregas anteriores. Use 0 para atividades encadeadas diretamente.
++- intervaloDias: dias úteis de folga antes da atividade (0 a 5; SEMPRE 0 para atividades "interno"), para o cliente executar as tarefas deixadas pela agenda anterior. NÃO use um valor fixo: avalie, atividade a atividade, a densidade do que o cliente precisa cadastrar/validar (nome, observações e esforço da atividade anterior) e pondere pelo porte (colaboradores) e pela complexidade do projeto. Tarefas leves: 1; rotineiras: 2 a 3; estruturantes/complexas: 4 a 5. Use 0 para atividades encadeadas diretamente ou do mesmo assunto.
+ - orientacao: ${ORIENTACOES_IA
+   ? `orientação curta e prática (máx. 200 caracteres) ao gerente de projeto, em português, considerando o nome da atividade e as observações existentes (ex.: quem convocar, pré-requisitos, riscos). Se as observações já trouxerem uma instrução, reforce-a de forma acionável.`
+   : "devolva sempre string vazia."}
+@@ -85,13 +86,14 @@ Devolva todas as atividades recebidas, com o mesmo indice. Não invente atividad
+ TÉCNICA: Cadeia de Pensamento (Chain-of-Thought). Antes de preencher "atividades", raciocine passo a passo e registre cada etapa no campo "raciocinio" (português, objetivo, máx. ~600 caracteres por passo):
+ - passo1_dependencias: identifique dependências entre atividades e marcos críticos (ex.: Paralelo ocupa um mês inteiro, Go Live no mês seguinte, Migrar eSocial após o dia 15, homologações após configurações).
+ - passo2_classificacao: classifique as atividades em agenda com cliente ou trabalho interno e justifique as horas por dia escolhidas.
+-- passo3_distribuicao: explique como distribuiu as atividades no período informado, considerando dias úteis, feriados nacionais e folgas para o cliente preparar/validar.
++- passo3_distribuicao: explique como distribuiu as atividades no período, considerando dias úteis e feriados, e justifique os intervaloDias escolhidos por atividade segundo a complexidade do que o cliente precisa executar e o porte do projeto.
+ - passo4_consolidacao: verifique se o plano cabe no período e resuma as decisões finais.
+ Só depois, com base nesse raciocínio, preencha "atividades".
+ ${REGRAS_ADM_PROMPT}
+ ${REGRAS_BENEFICIOS_PROMPT}
+ ${REGRAS_PAINEL_PROMPT}
+-Para treinamentos de assuntos diferentes, sugira folgas de 1 a 3 dias úteis conforme a pontuação de complexidade; preserve essas folgas mínimas. O sistema verificará precedências nas datas após esta proposta de sessões.`;
++${REGRAS_PONTO_PROMPT}
++Para treinamentos de assuntos diferentes, calibre as folgas por atividade conforme sua complexidade e a pontuação do projeto; preserve as folgas mínimas das regras dos módulos. O sistema verificará precedências nas datas após esta proposta de sessões.`;
+ 
+ export const LLM_NOME = "OpenAI GPT-6 Astra (via Lovable AI Gateway)";
+ export const LLM_VERSAO = "openai/gpt-6-astra · Responses API · reasoning effort low";
+
+commit 646308a6e735644f0c8dcc0a454f8226f19e9284
+Author: gpt-engineer-app[bot] <159125892+gpt-engineer-app[bot]@users.noreply.github.com>
+Date:   2026-11-19 00:41:11 +0000
+
+    Aplica regras e dependências do Painel de Gestão no cronograma e na IA
+
+diff --git a/src/lib/agenda-ia.functions.ts b/src/lib/agenda-ia.functions.ts
+index acbc681..82d2650 100644
+--- a/src/lib/agenda-ia.functions.ts
++++ b/src/lib/agenda-ia.functions.ts
+@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+ import { ORIENTACOES_IA } from "@/lib/config-ia";
+ import { REGRAS_ADM_PROMPT } from "@/lib/dependencias-adm";
+ import { REGRAS_BENEFICIOS_PROMPT } from "@/lib/dependencias-beneficios";
++import { REGRAS_PAINEL_PROMPT } from "@/lib/dependencias-painel";
+ 
+ const Entrada = z.object({
+   dataInicio: z.string(),
+@@ -89,6 +90,7 @@ TÉCNICA: Cadeia de Pensamento (Chain-of-Thought). Antes de preencher "atividade
+ Só depois, com base nesse raciocínio, preencha "atividades".
+ ${REGRAS_ADM_PROMPT}
+ ${REGRAS_BENEFICIOS_PROMPT}
++${REGRAS_PAINEL_PROMPT}
+ Para treinamentos de assuntos diferentes, sugira folgas de 1 a 3 dias úteis conforme a pontuação de complexidade; preserve essas folgas mínimas. O sistema verificará precedências nas datas após esta proposta de sessões.`;
+ 
+ export const LLM_NOME = "OpenAI GPT-6 Astra (via Lovable AI Gateway)";
+
+commit 03114b8851f9ab1dbfee3b5dc07b0fa2e3f68274
+Author: gpt-engineer-app[bot] <159125892+gpt-engineer-app[bot]@users.noreply.github.com>
+Date:   2026-11-18 23:20:39 +0000
+
+    Aplica regras de Benefícios: levantamento em uma agenda, treinamentos até 3h com folga, Go Live em mês fechado alinhado à AP
+
+diff --git a/src/lib/agenda-ia.functions.ts b/src/lib/agenda-ia.functions.ts
+index 107ce80..acbc681 100644
+--- a/src/lib/agenda-ia.functions.ts
++++ b/src/lib/agenda-ia.functions.ts
+@@ -3,6 +3,7 @@ import { z } from "zod";
+ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+ import { ORIENTACOES_IA } from "@/lib/config-ia";
+ import { REGRAS_ADM_PROMPT } from "@/lib/dependencias-adm";
++import { REGRAS_BENEFICIOS_PROMPT } from "@/lib/dependencias-beneficios";
+ 
+ const Entrada = z.object({
+   dataInicio: z.string(),
+@@ -87,6 +88,7 @@ TÉCNICA: Cadeia de Pensamento (Chain-of-Thought). Antes de preencher "atividade
+ - passo4_consolidacao: verifique se o plano cabe no período e resuma as decisões finais.
+ Só depois, com base nesse raciocínio, preencha "atividades".
+ ${REGRAS_ADM_PROMPT}
++${REGRAS_BENEFICIOS_PROMPT}
+ Para treinamentos de assuntos diferentes, sugira folgas de 1 a 3 dias úteis conforme a pontuação de complexidade; preserve essas folgas mínimas. O sistema verificará precedências nas datas após esta proposta de sessões.`;
+ 
+ export const LLM_NOME = "OpenAI GPT-6 Astra (via Lovable AI Gateway)";
+
+commit 00d4f9de48e69e216531bdd50ff0d668e96ac7ce
+Author: gpt-engineer-app[bot] <159125892+gpt-engineer-app[bot]@users.noreply.github.com>
+Date:   2026-11-13 23:24:52 +0000
+
+    Aplica dependências de Administração de Pessoal e fases mensais no cronograma
+
+diff --git a/src/lib/agenda-ia.functions.ts b/src/lib/agenda-ia.functions.ts
+index a9a8649..107ce80 100644
+--- a/src/lib/agenda-ia.functions.ts
++++ b/src/lib/agenda-ia.functions.ts
+@@ -2,11 +2,13 @@ import { createServerFn } from "@tanstack/react-start";
+ import { z } from "zod";
+ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+ import { ORIENTACOES_IA } from "@/lib/config-ia";
++import { REGRAS_ADM_PROMPT } from "@/lib/dependencias-adm";
+ 
+ const Entrada = z.object({
+   dataInicio: z.string(),
+   dataFim: z.string(),
+   colaboradores: z.number(),
++  pontuacaoAdm: z.number().optional(),
+   observacoesCliente: z.string().max(3000).optional(),
+   atividades: z
+     .array(
+@@ -83,7 +85,9 @@ TÉCNICA: Cadeia de Pensamento (Chain-of-Thought). Antes de preencher "atividade
+ - passo2_classificacao: classifique as atividades em agenda com cliente ou trabalho interno e justifique as horas por dia escolhidas.
+ - passo3_distribuicao: explique como distribuiu as atividades no período informado, considerando dias úteis, feriados nacionais e folgas para o cliente preparar/validar.
+ - passo4_consolidacao: verifique se o plano cabe no período e resuma as decisões finais.
+-Só depois, com base nesse raciocínio, preencha "atividades".`;
++Só depois, com base nesse raciocínio, preencha "atividades".
++${REGRAS_ADM_PROMPT}
++Para treinamentos de assuntos diferentes, sugira folgas de 1 a 3 dias úteis conforme a pontuação de complexidade; preserve essas folgas mínimas. O sistema verificará precedências nas datas após esta proposta de sessões.`;
+ 
+ export const LLM_NOME = "OpenAI GPT-6 Astra (via Lovable AI Gateway)";
+ export const LLM_VERSAO = "openai/gpt-6-astra · Responses API · reasoning effort low";
+@@ -127,6 +131,7 @@ export const planejarAgendaIA = createServerFn({ method: "POST" })
+     };
+ 
+     const entrada = `Período do projeto: ${data.dataInicio} a ${data.dataFim}. Colaboradores: ${data.colaboradores}.${data.observacoesCliente?.trim() ? `\nObservações do processo do cliente (respeite obrigatoriamente; ex.: não marque agendas em períodos de recesso): ${data.observacoesCliente.trim()}` : ""}
++Complexidade de Administração de Pessoal: ${data.pontuacaoAdm ?? "não informada"} pontos (máximo 400).
+ Atividades (JSON):
+ ${JSON.stringify(data.atividades)}`;
+ 
+@@ -251,6 +256,9 @@ const EntradaAjuste = z.object({
+       z.object({
+         indice: z.number(),
+         atividade: z.string().max(500),
++        modulo: z.string().max(200).optional(),
++        nivel: z.number().optional(),
++        observacoes: z.string().max(2000).optional(),
+         responsavel: z.string().max(200),
+         esforco: z.number().nullable(),
+         inicio: z.string().max(20),
+@@ -308,7 +316,8 @@ Regras obrigatórias:
+ - Mantenha o fim do projeto; se não couber no período, registre em "avisos" em vez de forçar.
+ - Ao deslocar uma atividade, desloque também as seguintes que dependem dela, quando necessário.
+ - "motivo": frase curta em português explicando a mudança.
+-TÉCNICA: Cadeia de Pensamento. Antes de "alteracoes", registre em "raciocinio": passo1_interpretacao (o que o GP pediu e períodos/regras extraídos), passo2_impacto (atividades afetadas), passo3_reorganizacao (como reorganizou), passo4_verificacao (confira se nenhuma agenda ficou no período restrito e se o fim do projeto foi mantido).`;
++TÉCNICA: Cadeia de Pensamento. Antes de "alteracoes", registre em "raciocinio": passo1_interpretacao (o que o GP pediu e períodos/regras extraídos), passo2_impacto (atividades afetadas), passo3_reorganizacao (como reorganizou), passo4_verificacao (confira se nenhuma agenda ficou no período restrito e se o fim do projeto foi mantido).
++${REGRAS_ADM_PROMPT}`;
+ 
+ export const ajustarCronogramaIA = createServerFn({ method: "POST" })
+   .middleware([requireSupabaseAuth])
+diff --git a/src/lib/orientacoes-gp.functions.ts b/src/lib/orientacoes-gp.functions.ts
+index cf2e07b..a76ac6c 100644
+--- a/src/lib/orientacoes-gp.functions.ts
++++ b/src/lib/orientacoes-gp.functions.ts
+@@ -3,6 +3,7 @@ import { z } from "zod";
+ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+ import { orientacoesPadrao, type OrientacoesGP } from "@/lib/orientacoes-gp";
+ import { LLM_NOME, LLM_VERSAO } from "@/lib/agenda-ia.functions";
++import { REGRAS_ADM_PROMPT } from "@/lib/dependencias-adm";
+ 
+ const Entrada = z.object({
+   modulos: z.array(z.string().max(200)).max(30),
+@@ -28,14 +29,15 @@ const Entrada = z.object({
+ const INSTRUCOES = `Você é um gerente de projetos sênior especialista em implantação dos módulos HCM da Senior Sistemas (2C · Projetos).
+ Escreva orientações gerais, em português, para o gerente de projeto (GP) conduzir o projeto a partir do cronograma já gerado.
+ Regras de negócio que você conhece e deve considerar:
+-- Toda implantação de Administração de Pessoal inclui Migração de Dados, que vem antes e da qual a folha depende.
+-- Paralelo dura um mês inteiro (do início ao fim do mês) e só começa após parametrizações e treinamentos.
++- Toda implantação de Administração de Pessoal inclui Migração de Dados, exibida antes na tabela; a preparação de Administração de Pessoal ocorre antes da migração nas datas.
++- Paralelo dura um mês inteiro e depende da segunda carga validada e dos treinamentos; configurações eSocial/Contábil não são impeditivas.
+ - Go Live ocorre no mês seguinte ao Paralelo, dura um mês, com acompanhamento assistido espaçado ao longo do mês.
+ - Migrar eSocial ocorre após o dia 15, quando o cliente conclui suas obrigações do eSocial.
+ - Atividades internas do consultor podem ser seguidas; atividades com o cliente dependem da disponibilidade dele.
+ - Atividades cujas observações indicam que podem ser retiradas devem ser confirmadas com o cliente.
+ NÃO altere atividades, esforços nem datas; apenas oriente. Cite datas do cronograma quando úteis.
+-Use cadeia de pensamento: (1) entenda escopo e período, (2) identifique marcos, (3) identifique dependências entre atividades (formato "X só pode começar após Y" e impacto de atraso), (4) riscos, (5) recomendações. Seja objetivo: no máximo 6 itens por lista.`;
++Use cadeia de pensamento: (1) entenda escopo e período, (2) identifique marcos, (3) identifique dependências entre atividades (formato "X só pode começar após Y" e impacto de atraso), (4) riscos, (5) recomendações. Seja objetivo: no máximo 6 itens por lista.
++${REGRAS_ADM_PROMPT}`;
+ 
+ const schema = {
+   type: "object",
+diff --git a/src/lib/orientacoes-gp.ts b/src/lib/orientacoes-gp.ts
+index 5f75789..67f5bed 100644
+--- a/src/lib/orientacoes-gp.ts
++++ b/src/lib/orientacoes-gp.ts
+@@ -45,12 +45,12 @@ export function orientacoesPadrao(e: EntradaOrientacoes): OrientacoesGP {
+   const dependencias: string[] = [];
+   if (temMig && temAdm)
+     dependencias.push(
+-      "Administração de Pessoal depende da Migração de Dados: as atividades de migração devem ser concluídas e validadas pelo cliente antes das parametrizações e conferências da folha.",
++      "A folha de Administração de Pessoal depende da Migração de Dados. Levantamento técnico precede assinalamentos e cadastro de empresas/filiais; ambos devem terminar antes da migração, mesmo que ela apareça antes na tabela.",
+     );
+   if (paralelo) {
+     marcos.push(`Paralelo ocupa um mês inteiro${periodo(paralelo)}.`);
+     dependencias.push(
+-      "O Paralelo só pode começar após as parametrizações e os treinamentos estarem concluídos; atrasos nessas etapas empurram o Paralelo para o mês seguinte.",
++      "O Paralelo depende da segunda carga migrada e validada e dos treinamentos concluídos; atrasos empurram o marco para outro mês. Configurações eSocial/eDocs e Contábil podem ocorrer durante o Paralelo e não impedem seu início.",
+     );
+   }
+   if (golive) {
+@@ -62,6 +62,12 @@ export function orientacoesPadrao(e: EntradaOrientacoes): OrientacoesGP {
+     dependencias.push("Migrar eSocial depende da migração de dados concluída e das obrigações mensais do cliente entregues (após o dia 15).");
+   }
+   const riscos: string[] = [];
++  if (temAdm) {
++    dependencias.push("Treinamentos a partir de Estrutura Organizacional dependem das cargas de Cargos, Centro de Custos, Ficha dos funcionários, Ficha Complementar, Dependentes, Histórico Salarial e Histórico de Cargo.");
++    dependencias.push("A geração de postos depende da ficha básica validada pelo cliente; não é uma atividade incluída no cronograma padrão.");
++    dependencias.push("Treinamento eSocial acompanha a migração durante o Go Live, após a confirmação das obrigações do cliente.");
++    riscos.push("Confirme a segunda data de corte: a partir dela o cliente registra admissões e movimentações no Senior e no sistema legado até o Go Live.");
++  }
+   if (e.restricoes.length) riscos.push(`Restrições do cliente informadas: ${e.restricoes.join("; ")}.`);
+   const opcionais = ats.filter((a) => /retir|remov|opcional|caso o cliente/i.test(a.observacoes));
+   if (opcionais.length)
+
+commit d8b56b5d23fe6e9fb15314ef4018a47116712e60
+Author: gpt-engineer-app[bot] <159125892+gpt-engineer-app[bot]@users.noreply.github.com>
+Date:   2026-11-13 21:52:25 +0000
+
+    Orientações gerais ao GP com dependências entre atividades após gerar o cronograma
+
+diff --git a/src/lib/orientacoes-gp.functions.ts b/src/lib/orientacoes-gp.functions.ts
+new file mode 100644
+index 0000000..cf2e07b
+--- /dev/null
++++ b/src/lib/orientacoes-gp.functions.ts
+@@ -0,0 +1,116 @@
++import { createServerFn } from "@tanstack/react-start";
++import { z } from "zod";
++import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
++import { orientacoesPadrao, type OrientacoesGP } from "@/lib/orientacoes-gp";
++import { LLM_NOME, LLM_VERSAO } from "@/lib/agenda-ia.functions";
++
++const Entrada = z.object({
++  modulos: z.array(z.string().max(200)).max(30),
++  colaboradores: z.number(),
++  dataInicio: z.string().max(20),
++  dataFim: z.string().max(20),
++  complexidades: z.array(z.string().max(300)).max(30),
++  restricoes: z.array(z.string().max(3000)).max(20),
++  atividades: z
++    .array(
++      z.object({
++        atividade: z.string().max(500),
++        modulo: z.string().max(200),
++        responsavel: z.string().max(200),
++        inicio: z.string().max(20),
++        fim: z.string().max(20),
++        observacoes: z.string().max(2000),
++      }),
++    )
++    .max(600),
++});
++
++const INSTRUCOES = `Você é um gerente de projetos sênior especialista em implantação dos módulos HCM da Senior Sistemas (2C · Projetos).
++Escreva orientações gerais, em português, para o gerente de projeto (GP) conduzir o projeto a partir do cronograma já gerado.
++Regras de negócio que você conhece e deve considerar:
++- Toda implantação de Administração de Pessoal inclui Migração de Dados, que vem antes e da qual a folha depende.
++- Paralelo dura um mês inteiro (do início ao fim do mês) e só começa após parametrizações e treinamentos.
++- Go Live ocorre no mês seguinte ao Paralelo, dura um mês, com acompanhamento assistido espaçado ao longo do mês.
++- Migrar eSocial ocorre após o dia 15, quando o cliente conclui suas obrigações do eSocial.
++- Atividades internas do consultor podem ser seguidas; atividades com o cliente dependem da disponibilidade dele.
++- Atividades cujas observações indicam que podem ser retiradas devem ser confirmadas com o cliente.
++NÃO altere atividades, esforços nem datas; apenas oriente. Cite datas do cronograma quando úteis.
++Use cadeia de pensamento: (1) entenda escopo e período, (2) identifique marcos, (3) identifique dependências entre atividades (formato "X só pode começar após Y" e impacto de atraso), (4) riscos, (5) recomendações. Seja objetivo: no máximo 6 itens por lista.`;
++
++const schema = {
++  type: "object",
++  additionalProperties: false,
++  required: ["raciocinio", "visaoGeral", "marcos", "dependencias", "riscos", "recomendacoes"],
++  properties: {
++    raciocinio: { type: "string" },
++    visaoGeral: { type: "string" },
++    marcos: { type: "array", items: { type: "string" } },
++    dependencias: { type: "array", items: { type: "string" } },
++    riscos: { type: "array", items: { type: "string" } },
++    recomendacoes: { type: "array", items: { type: "string" } },
++  },
++};
++
++export const gerarOrientacoesGP = createServerFn({ method: "POST" })
++  .middleware([requireSupabaseAuth])
++  .inputValidator((d) => Entrada.parse(d))
++  .handler(async ({ data, context }): Promise<OrientacoesGP> => {
++    const iniciadoEm = new Date().toISOString();
++    const fallback = orientacoesPadrao(data);
++    const apiKey = process.env["LOVABLE_API_KEY"];
++    if (!apiKey) return fallback;
++    const entrada = `Dados do projeto (JSON):\n${JSON.stringify(data)}`;
++    const registrar = async (resultado: unknown, raciocinio: string, erro: string | null) => {
++      const { error } = await context.supabase.from("registros_ia_tcc").insert({
++        user_id: context.userId,
++        llm: LLM_NOME,
++        versao: LLM_VERSAO,
++        tecnica_prompt: "Cadeia de Pensamento (Chain-of-Thought) — orientações gerais ao GP",
++        prompt_sistema: INSTRUCOES,
++        prompt_usuario: entrada,
++        raciocinio,
++        resultado: (resultado ?? null) as never,
++        erro,
++        iniciado_em: iniciadoEm,
++      });
++      if (error) console.error("Falha ao registrar orientações", error.message);
++    };
++    try {
++      const resp = await fetch("https://ai.gateway.lovable.dev/v1/responses", {
++        method: "POST",
++        headers: { "Content-Type": "application/json", "Lovable-API-Key": apiKey, "X-Lovable-AIG-SDK": "fetch" },
++        body: JSON.stringify({
++          model: "openai/gpt-6-astra",
++          instructions: INSTRUCOES,
++          input: entrada,
++          store: false,
++          reasoning: { effort: "low" },
++          text: { format: { type: "json_schema", name: "orientacoes_gp", strict: true, schema } },
++        }),
++      });
++      if (!resp.ok) {
++        console.error("Orientações IA falhou", resp.status, (await resp.text().catch(() => "")).slice(0, 300));
++        await registrar(null, "", `HTTP ${resp.status}`);
++        return fallback;
++      }
++      const json = (await resp.json()) as {
++        output_text?: string;
++        output?: { type: string; content?: { type: string; text?: string }[] }[];
++      };
++      const texto =
++        json.output_text ??
++        (json.output ?? [])
++          .flatMap((o) => o.content ?? [])
++          .filter((c) => c.type === "output_text")
++          .map((c) => c.text ?? "")
++          .join("");
++      const obj = JSON.parse(texto) as Omit<OrientacoesGP, "origem"> & { raciocinio: string };
++      const { raciocinio, ...resto } = obj;
++      await registrar(resto, raciocinio, null);
++      return { ...resto, origem: "ia" };
++    } catch (e) {
++      console.error("Orientações IA: erro", e);
++      await registrar(null, "", "Resposta inválida ou falha de rede");
++      return fallback;
++    }
++  });
+diff --git a/src/lib/orientacoes-gp.ts b/src/lib/orientacoes-gp.ts
+new file mode 100644
+index 0000000..5f75789
+--- /dev/null
++++ b/src/lib/orientacoes-gp.ts
+@@ -0,0 +1,84 @@
++/** Orientações gerais ao gerente de projeto (fora da tabela do cronograma). */
++export type OrientacoesGP = {
++  visaoGeral: string;
++  marcos: string[];
++  dependencias: string[];
++  riscos: string[];
++  recomendacoes: string[];
++  origem: "ia" | "regras";
++};
++
++export type AtividadeResumo = {
++  atividade: string;
++  modulo: string;
++  responsavel: string;
++  inicio: string;
++  fim: string;
++  observacoes: string;
++};
++
++export type EntradaOrientacoes = {
++  modulos: string[];
++  colaboradores: number;
++  dataInicio: string;
++  dataFim: string;
++  complexidades: string[];
++  restricoes: string[];
++  atividades: AtividadeResumo[];
++};
++
++const achar = (ats: AtividadeResumo[], termo: string) =>
++  ats.find((a) => a.atividade.toLowerCase().includes(termo));
++
++const periodo = (a?: AtividadeResumo) =>
++  a && (a.inicio || a.fim) ? ` (${a.inicio || "?"} a ${a.fim || "?"})` : "";
++
++/** Orientações determinísticas usadas quando a IA não responde. */
++export function orientacoesPadrao(e: EntradaOrientacoes): OrientacoesGP {
++  const ats = e.atividades;
++  const temAdm = e.modulos.includes("Administração de Pessoal");
++  const temMig = e.modulos.includes("Migração de Dados");
++  const paralelo = achar(ats, "paralelo");
++  const golive = achar(ats, "go live");
++  const esocial = achar(ats, "esocial");
++  const marcos: string[] = [];
++  const dependencias: string[] = [];
++  if (temMig && temAdm)
++    dependencias.push(
++      "Administração de Pessoal depende da Migração de Dados: as atividades de migração devem ser concluídas e validadas pelo cliente antes das parametrizações e conferências da folha.",
++    );
++  if (paralelo) {
++    marcos.push(`Paralelo ocupa um mês inteiro${periodo(paralelo)}.`);
++    dependencias.push(
++      "O Paralelo só pode começar após as parametrizações e os treinamentos estarem concluídos; atrasos nessas etapas empurram o Paralelo para o mês seguinte.",
++    );
++  }
++  if (golive) {
++    marcos.push(`Go Live no mês seguinte ao Paralelo${periodo(golive)}, com acompanhamento assistido espaçado no mês.`);
++    dependencias.push("O Go Live depende da conclusão do Paralelo sem divergências relevantes de folha.");
++  }
++  if (esocial) {
++    marcos.push(`Migrar eSocial após o dia 15${periodo(esocial)}, quando o cliente conclui as obrigações do mês.`);
++    dependencias.push("Migrar eSocial depende da migração de dados concluída e das obrigações mensais do cliente entregues (após o dia 15).");
++  }
++  const riscos: string[] = [];
++  if (e.restricoes.length) riscos.push(`Restrições do cliente informadas: ${e.restricoes.join("; ")}.`);
++  const opcionais = ats.filter((a) => /retir|remov|opcional|caso o cliente/i.test(a.observacoes));
++  if (opcionais.length)
++    riscos.push(
++      `Confirme com o cliente as atividades que podem ser retiradas: ${opcionais.slice(0, 8).map((a) => a.atividade).join(", ")}.`,
++    );
++  riscos.push("Atividades com participação do cliente dependem da disponibilidade dele; confirme as agendas com antecedência.");
++  return {
++    visaoGeral: `Projeto com ${e.modulos.join(", ")} para ${e.colaboradores} colaboradores, de ${e.dataInicio} a ${e.dataFim}.${e.complexidades.length ? ` Complexidade: ${e.complexidades.join("; ")}.` : ""}`,
++    marcos,
++    dependencias,
++    riscos,
++    recomendacoes: [
++      "Realize a reunião de abertura alinhando cronograma, responsáveis e marcos com o cliente.",
++      "Faça acompanhamentos semanais do status das atividades e atualize o cronograma no sistema.",
++      "Valide formalmente com o cliente cada entrega antes de iniciar a etapa dependente.",
++    ],
++    origem: "regras",
++  };
++}
+
+commit 1fe455f644c4d5e72fa2c57ffb091e7e86e5e04f
+Author: gpt-engineer-app[bot] <159125892+gpt-engineer-app[bot]@users.noreply.github.com>
+Date:   2026-11-13 14:18:44 +0000
+
+    Encadear atividades internas do consultor no mesmo dia, sem intervalo
+
+diff --git a/src/lib/agenda-ia.functions.ts b/src/lib/agenda-ia.functions.ts
+index 88ba436..a9a8649 100644
+--- a/src/lib/agenda-ia.functions.ts
++++ b/src/lib/agenda-ia.functions.ts
+@@ -72,7 +72,7 @@ Para CADA atividade, devolva:
+ - tipo: "cliente" se exige agenda com o cliente (reuniões, levantamentos, treinamentos, validações, homologações, acompanhamentos, kickoff); senão "interno" (parametrização, configuração, cargas feitas pelo consultor).
+ - horasPorDia: horas por dia de agenda. Cliente: sessões reduzidas de 2 a 4 horas. Interno: 4 a 8.
+ - horario: faixa de horário coerente com horasPorDia, ex.: "09:00 às 12:00", "14:00 às 17:00", "08:00 às 12:00", "08:00 às 17:00". Varie manhã/tarde de forma realista.
+-- intervaloDias: dias úteis de folga antes da atividade (0 a 5), para o cliente preparar dados, validar ou homologar entregas anteriores. Use 0 para atividades encadeadas diretamente.
++- intervaloDias: dias úteis de folga antes da atividade (0 a 5; SEMPRE 0 para atividades "interno"), para o cliente preparar dados, validar ou homologar entregas anteriores. Use 0 para atividades encadeadas diretamente.
+ - orientacao: ${ORIENTACOES_IA
+   ? `orientação curta e prática (máx. 200 caracteres) ao gerente de projeto, em português, considerando o nome da atividade e as observações existentes (ex.: quem convocar, pré-requisitos, riscos). Se as observações já trouxerem uma instrução, reforce-a de forma acionável.`
+   : "devolva sempre string vazia."}
+
+commit 3571eeff90891d4689faa6ef1932d53607d7c8da
+Author: gpt-engineer-app[bot] <159125892+gpt-engineer-app[bot]@users.noreply.github.com>
+Date:   2026-11-13 13:46:34 +0000
+
+    Assistente IA para ajustar o cronograma conforme o processo do cliente (ex.: recesso)
+
+diff --git a/src/lib/agenda-ia.functions.ts b/src/lib/agenda-ia.functions.ts
+index ddf6321..88ba436 100644
+--- a/src/lib/agenda-ia.functions.ts
++++ b/src/lib/agenda-ia.functions.ts
+@@ -7,6 +7,7 @@ const Entrada = z.object({
+   dataInicio: z.string(),
+   dataFim: z.string(),
+   colaboradores: z.number(),
++  observacoesCliente: z.string().max(3000).optional(),
+   atividades: z
+     .array(
+       z.object({
+@@ -125,7 +126,7 @@ export const planejarAgendaIA = createServerFn({ method: "POST" })
+       return reg?.id;
+     };
+ 
+-    const entrada = `Período do projeto: ${data.dataInicio} a ${data.dataFim}. Colaboradores: ${data.colaboradores}.
++    const entrada = `Período do projeto: ${data.dataInicio} a ${data.dataFim}. Colaboradores: ${data.colaboradores}.${data.observacoesCliente?.trim() ? `\nObservações do processo do cliente (respeite obrigatoriamente; ex.: não marque agendas em períodos de recesso): ${data.observacoesCliente.trim()}` : ""}
+ Atividades (JSON):
+ ${JSON.stringify(data.atividades)}`;
+ 
+@@ -237,3 +238,189 @@ export const obterRegistroIA = createServerFn({ method: "POST" })
+       resultado: typeof reg.resultado === "string" ? reg.resultado : JSON.stringify(reg.resultado, null, 2),
+     };
+   });
++
++// ===================== Assistente de ajustes do cronograma =====================
++
++const EntradaAjuste = z.object({
++  pedido: z.string().min(3).max(3000),
++  restricoesAnteriores: z.array(z.string().max(3000)).max(50),
++  dataInicio: z.string().max(20),
++  dataFim: z.string().max(20),
++  atividades: z
++    .array(
++      z.object({
++        indice: z.number(),
++        atividade: z.string().max(500),
++        responsavel: z.string().max(200),
++        esforco: z.number().nullable(),
++        inicio: z.string().max(20),
++        fim: z.string().max(20),
++        horario: z.string().max(40),
++      }),
++    )
++    .max(800),
++});
++
++export type AlteracaoIA = { indice: number; inicio: string; fim: string; horario: string; motivo: string };
++
++const schemaAjuste = {
++  type: "object",
++  additionalProperties: false,
++  required: ["raciocinio", "alteracoes", "avisos"],
++  properties: {
++    raciocinio: {
++      type: "object",
++      additionalProperties: false,
++      required: ["passo1_interpretacao", "passo2_impacto", "passo3_reorganizacao", "passo4_verificacao"],
++      properties: {
++        passo1_interpretacao: { type: "string" },
++        passo2_impacto: { type: "string" },
++        passo3_reorganizacao: { type: "string" },
++        passo4_verificacao: { type: "string" },
++      },
++    },
++    alteracoes: {
++      type: "array",
++      items: {
++        type: "object",
++        additionalProperties: false,
++        required: ["indice", "inicio", "fim", "horario", "motivo"],
++        properties: {
++          indice: { type: "integer" },
++          inicio: { type: "string" },
++          fim: { type: "string" },
++          horario: { type: "string" },
++          motivo: { type: "string" },
++        },
++      },
++    },
++    avisos: { type: "array", items: { type: "string" } },
++  },
++};
++
++const INSTRUCOES_AJUSTE = `Você é um assistente de gerente de projetos sênior de implantação do Senior HCM.
++Recebe um cronograma já planejado (atividades com índice, responsável, esforço, início, fim e horário), o período do projeto, restrições já registradas e um NOVO pedido do gerente de projeto sobre o processo do cliente (ex.: recesso, férias coletivas, dias sem agenda, preferência de turno).
++Regras obrigatórias:
++- Não invente, exclua nem renomeie atividades; não altere esforços.
++- Altere apenas início, fim (DD/MM/AAAA) e horário (ex.: "09:00 às 12:00"), somente das atividades afetadas.
++- Respeite finais de semana, feriados nacionais brasileiros, a ordem/dependências das atividades e todas as restrições (anteriores e nova).
++- Preserve as fases fixas: Paralelo (mês inteiro), Go Live (mês seguinte inteiro) e Migrar eSocial após o dia 15. Se a restrição conflitar com elas, NÃO as altere: descreva o conflito em "avisos".
++- Mantenha o fim do projeto; se não couber no período, registre em "avisos" em vez de forçar.
++- Ao deslocar uma atividade, desloque também as seguintes que dependem dela, quando necessário.
++- "motivo": frase curta em português explicando a mudança.
++TÉCNICA: Cadeia de Pensamento. Antes de "alteracoes", registre em "raciocinio": passo1_interpretacao (o que o GP pediu e períodos/regras extraídos), passo2_impacto (atividades afetadas), passo3_reorganizacao (como reorganizou), passo4_verificacao (confira se nenhuma agenda ficou no período restrito e se o fim do projeto foi mantido).`;
++
++export const ajustarCronogramaIA = createServerFn({ method: "POST" })
++  .middleware([requireSupabaseAuth])
++  .inputValidator((d) => EntradaAjuste.parse(d))
++  .handler(
++    async ({
++      data,
++      context,
++    }): Promise<{ alteracoes: AlteracaoIA[]; avisos: string[]; erro?: string; registroId?: string | undefined }> => {
++      const iniciadoEm = new Date().toISOString();
++      const apiKey = process.env["LOVABLE_API_KEY"];
++      if (!apiKey) return { alteracoes: [], avisos: [], erro: "IA não configurada." };
++
++      const entrada = `Período do projeto: ${data.dataInicio || "não informado"} a ${data.dataFim || "não informado"}.
++Restrições já registradas: ${data.restricoesAnteriores.length ? data.restricoesAnteriores.map((r) => `- ${r}`).join("\n") : "nenhuma"}
++NOVO pedido do gerente de projeto: ${data.pedido}
++Cronograma atual (JSON):
++${JSON.stringify(data.atividades)}`;
++
++      const registrar = async (resultado: unknown, raciocinio: string, erro: string | null) => {
++        const { data: reg, error } = await context.supabase
++          .from("registros_ia_tcc")
++          .insert({
++            user_id: context.userId,
++            llm: LLM_NOME,
++            versao: LLM_VERSAO,
++            tecnica_prompt: "Cadeia de Pensamento (Chain-of-Thought) em 4 passos — assistente de ajustes do GP",
++            prompt_sistema: INSTRUCOES_AJUSTE,
++            prompt_usuario: entrada,
++            raciocinio,
++            resultado: (resultado ?? null) as never,
++            erro,
++            iniciado_em: iniciadoEm,
++          })
++          .select("id")
++          .single();
++        if (error) console.error("Falha ao registrar execução da IA", error.message);
++        return reg?.id;
++      };
++
++      const resp = await fetch("https://ai.gateway.lovable.dev/v1/responses", {
++        method: "POST",
++        headers: { "Content-Type": "application/json", "Lovable-API-Key": apiKey, "X-Lovable-AIG-SDK": "fetch" },
++        body: JSON.stringify({
++          model: "openai/gpt-6-astra",
++          instructions: INSTRUCOES_AJUSTE,
++          input: entrada,
++          stream: true,
++          store: false,
++          reasoning: { effort: "low", summary: "auto" },
++          include: ["reasoning.encrypted_content"],
++          text: { format: { type: "json_schema", name: "ajuste_cronograma", strict: true, schema: schemaAjuste } },
++        }),
++      });
++      if (!resp.ok || !resp.body) {
++        const corpo = await resp.text().catch(() => "");
++        console.error("IA ajuste falhou", resp.status, corpo.slice(0, 500));
++        const msg =
++          resp.status === 402
++            ? "Créditos de IA esgotados."
++            : resp.status === 429
++              ? "IA sobrecarregada, tente novamente em instantes."
++              : "Não foi possível consultar a IA.";
++        const registroId = await registrar(null, "", `HTTP ${resp.status}: ${msg}`);
++        return { alteracoes: [], avisos: [], erro: msg, registroId };
++      }
++
++      const leitor = resp.body.getReader();
++      const dec = new TextDecoder();
++      let buffer = "";
++      let texto = "";
++      let resumo = "";
++      for (;;) {
++        const { done, value } = await leitor.read();
++        if (done) break;
++        buffer += dec.decode(value, { stream: true });
++        const linhas = buffer.split("\n");
++        buffer = linhas.pop() ?? "";
++        for (const l of linhas) {
++          if (!l.startsWith("data:")) continue;
++          const p = l.slice(5).trim();
++          if (!p || p === "[DONE]") continue;
++          try {
++            const ev = JSON.parse(p) as { type?: string; delta?: string };
++            if (ev.type === "response.output_text.delta" && ev.delta) texto += ev.delta;
++            if (ev.type === "response.reasoning_summary_text.delta" && ev.delta) resumo += ev.delta;
++          } catch {
++            /* ignora */
++          }
++        }
++      }
++      try {
++        const obj = JSON.parse(texto) as {
++          raciocinio: Record<string, string>;
++          alteracoes: AlteracaoIA[];
++          avisos: string[];
++        };
++        const r = obj.raciocinio;
++        const cot = [
++          `Passo 1 — Interpretação do pedido:\n${r["passo1_interpretacao"]}`,
++          `Passo 2 — Impacto no cronograma:\n${r["passo2_impacto"]}`,
++          `Passo 3 — Reorganização:\n${r["passo3_reorganizacao"]}`,
++          `Passo 4 — Verificação:\n${r["passo4_verificacao"]}`,
++          resumo.trim() ? `Resumo interno do raciocínio do modelo:\n${resumo.trim()}` : "",
++        ]
++          .filter(Boolean)
++          .join("\n\n");
++        const registroId = await registrar(obj, cot, null);
++        return { alteracoes: obj.alteracoes, avisos: obj.avisos, registroId };
++      } catch {
++        const registroId = await registrar(texto.slice(0, 20000), resumo, "Resposta inválida (JSON não interpretável)");
++        return { alteracoes: [], avisos: [], erro: "A IA devolveu uma resposta inválida.", registroId };
++      }
++    },
++  );
+
+commit a8f5fe458f875767cec498c38e9e456740ef2374
+Author: gpt-engineer-app[bot] <159125892+gpt-engineer-app[bot]@users.noreply.github.com>
+Date:   2026-11-13 12:53:22 +0000
+
+    Registro acadêmico (TCC) da IA com Cadeia de Pensamento e painel Dados TCC
+
+diff --git a/src/lib/agenda-ia.functions.ts b/src/lib/agenda-ia.functions.ts
+index 2e55b30..ddf6321 100644
+--- a/src/lib/agenda-ia.functions.ts
++++ b/src/lib/agenda-ia.functions.ts
+@@ -33,8 +33,19 @@ export type PlanoAtividade = {
+ const schema = {
+   type: "object",
+   additionalProperties: false,
+-  required: ["atividades"],
++  required: ["raciocinio", "atividades"],
+   properties: {
++    raciocinio: {
++      type: "object",
++      additionalProperties: false,
++      required: ["passo1_dependencias", "passo2_classificacao", "passo3_distribuicao", "passo4_consolidacao"],
++      properties: {
++        passo1_dependencias: { type: "string" },
++        passo2_classificacao: { type: "string" },
++        passo3_distribuicao: { type: "string" },
++        passo4_consolidacao: { type: "string" },
++      },
++    },
+     atividades: {
+       type: "array",
+       items: {
+@@ -64,16 +75,56 @@ Para CADA atividade, devolva:
+ - orientacao: ${ORIENTACOES_IA
+   ? `orientação curta e prática (máx. 200 caracteres) ao gerente de projeto, em português, considerando o nome da atividade e as observações existentes (ex.: quem convocar, pré-requisitos, riscos). Se as observações já trouxerem uma instrução, reforce-a de forma acionável.`
+   : "devolva sempre string vazia."}
+-Devolva todas as atividades recebidas, com o mesmo indice. Não invente atividades.`;
++Devolva todas as atividades recebidas, com o mesmo indice. Não invente atividades.
++
++TÉCNICA: Cadeia de Pensamento (Chain-of-Thought). Antes de preencher "atividades", raciocine passo a passo e registre cada etapa no campo "raciocinio" (português, objetivo, máx. ~600 caracteres por passo):
++- passo1_dependencias: identifique dependências entre atividades e marcos críticos (ex.: Paralelo ocupa um mês inteiro, Go Live no mês seguinte, Migrar eSocial após o dia 15, homologações após configurações).
++- passo2_classificacao: classifique as atividades em agenda com cliente ou trabalho interno e justifique as horas por dia escolhidas.
++- passo3_distribuicao: explique como distribuiu as atividades no período informado, considerando dias úteis, feriados nacionais e folgas para o cliente preparar/validar.
++- passo4_consolidacao: verifique se o plano cabe no período e resuma as decisões finais.
++Só depois, com base nesse raciocínio, preencha "atividades".`;
++
++export const LLM_NOME = "OpenAI GPT-6 Astra (via Lovable AI Gateway)";
++export const LLM_VERSAO = "openai/gpt-6-astra · Responses API · reasoning effort low";
++export const TECNICA_PROMPT = "Cadeia de Pensamento (Chain-of-Thought) estruturada em 4 passos";
++
++export type RaciocinioCoT = {
++  passo1_dependencias: string;
++  passo2_classificacao: string;
++  passo3_distribuicao: string;
++  passo4_consolidacao: string;
++};
+ 
+ export const planejarAgendaIA = createServerFn({ method: "POST" })
+   .middleware([requireSupabaseAuth])
+   .inputValidator((d) => Entrada.parse(d))
+-  .handler(async ({ data }): Promise<{ plano: PlanoAtividade[]; erro?: string }> => {
++  .handler(async ({ data, context }): Promise<{ plano: PlanoAtividade[]; erro?: string; registroId?: string | undefined }> => {
++    const iniciadoEm = new Date().toISOString();
+     const apiKey = process.env["LOVABLE_API_KEY"];
+     if (!apiKey) return { plano: [], erro: "IA não configurada." };
+     if (data.atividades.length === 0) return { plano: [] };
+ 
++    const registrar = async (resultado: unknown, raciocinio: string, erro: string | null) => {
++      const { data: reg, error } = await context.supabase
++        .from("registros_ia_tcc")
++        .insert({
++          user_id: context.userId,
++          llm: LLM_NOME,
++          versao: LLM_VERSAO,
++          tecnica_prompt: TECNICA_PROMPT,
++          prompt_sistema: INSTRUCOES,
++          prompt_usuario: entrada,
++          raciocinio,
++          resultado: (resultado ?? null) as never,
++          erro,
++          iniciado_em: iniciadoEm,
++        })
++        .select("id")
++        .single();
++      if (error) console.error("Falha ao registrar execução da IA", error.message);
++      return reg?.id;
++    };
++
+     const entrada = `Período do projeto: ${data.dataInicio} a ${data.dataFim}. Colaboradores: ${data.colaboradores}.
+ Atividades (JSON):
+ ${JSON.stringify(data.atividades)}`;
+@@ -106,13 +157,15 @@ ${JSON.stringify(data.atividades)}`;
+           : resp.status === 429
+             ? "IA sobrecarregada, tente novamente em instantes."
+             : "Não foi possível consultar a IA.";
+-      return { plano: [], erro: msg };
++      const registroId = await registrar(null, "", `HTTP ${resp.status}: ${msg}`);
++      return { plano: [], erro: msg, registroId };
+     }
+ 
+     const leitor = resp.body.getReader();
+     const dec = new TextDecoder();
+     let buffer = "";
+     let texto = "";
++    let resumoRaciocinio = "";
+     for (;;) {
+       const { done, value } = await leitor.read();
+       if (done) break;
+@@ -126,6 +179,7 @@ ${JSON.stringify(data.atividades)}`;
+         try {
+           const ev = JSON.parse(p) as { type?: string; delta?: string };
+           if (ev.type === "response.output_text.delta" && ev.delta) texto += ev.delta;
++          if (ev.type === "response.reasoning_summary_text.delta" && ev.delta) resumoRaciocinio += ev.delta;
+         } catch {
+           /* ignora */
+         }
+@@ -133,10 +187,53 @@ ${JSON.stringify(data.atividades)}`;
+     }
+ 
+     try {
+-      const obj = JSON.parse(texto) as { atividades: PlanoAtividade[] };
+-      return { plano: obj.atividades };
++      const obj = JSON.parse(texto) as { raciocinio: RaciocinioCoT; atividades: PlanoAtividade[] };
++      const r = obj.raciocinio;
++      const cot = [
++        `Passo 1 — Dependências e marcos críticos:\n${r.passo1_dependencias}`,
++        `Passo 2 — Classificação de esforço e disponibilidade:\n${r.passo2_classificacao}`,
++        `Passo 3 — Distribuição temporal:\n${r.passo3_distribuicao}`,
++        `Passo 4 — Consolidação:\n${r.passo4_consolidacao}`,
++        resumoRaciocinio.trim() ? `Resumo interno do raciocínio do modelo:\n${resumoRaciocinio.trim()}` : "",
++      ]
++        .filter(Boolean)
++        .join("\n\n");
++      const registroId = await registrar(obj.atividades, cot, null);
++      return { plano: obj.atividades, registroId };
+     } catch {
+       console.error("IA agenda: resposta inválida", texto.slice(0, 300));
+-      return { plano: [], erro: "A IA devolveu uma resposta inválida." };
++      const registroId = await registrar(texto.slice(0, 20000), resumoRaciocinio, "Resposta inválida (JSON não interpretável)");
++      return { plano: [], erro: "A IA devolveu uma resposta inválida.", registroId };
+     }
+   });
++
++export type RegistroIA = {
++  id: string;
++  llm: string;
++  versao: string;
++  tecnica_prompt: string;
++  prompt_sistema: string;
++  prompt_usuario: string;
++  raciocinio: string;
++  resultado: string;
++  erro: string | null;
++  iniciado_em: string;
++  concluido_em: string;
++};
++
++export const obterRegistroIA = createServerFn({ method: "POST" })
++  .middleware([requireSupabaseAuth])
++  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
++  .handler(async ({ data, context }): Promise<RegistroIA | null> => {
++    const { data: reg, error } = await context.supabase
++      .from("registros_ia_tcc")
++      .select("id, llm, versao, tecnica_prompt, prompt_sistema, prompt_usuario, raciocinio, resultado, erro, iniciado_em, concluido_em")
++      .eq("id", data.id)
++      .maybeSingle();
++    if (error) throw new Error("Não foi possível carregar o registro.");
++    if (!reg) return null;
++    return {
++      ...reg,
++      resultado: typeof reg.resultado === "string" ? reg.resultado : JSON.stringify(reg.resultado, null, 2),
++    };
++  });
+
+commit 638b5e9fc91bc2820415deb7d6f75ed1c7a8c095
+Author: gpt-engineer-app[bot] <159125892+gpt-engineer-app[bot]@users.noreply.github.com>
+Date:   2026-10-07 18:13:19 +0000
+
+    Changes
+
+diff --git a/src/lib/agenda-ia.functions.ts b/src/lib/agenda-ia.functions.ts
+index 39e0ca6..2e55b30 100644
+--- a/src/lib/agenda-ia.functions.ts
++++ b/src/lib/agenda-ia.functions.ts
+@@ -1,6 +1,7 @@
+ import { createServerFn } from "@tanstack/react-start";
+ import { z } from "zod";
+ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
++import { ORIENTACOES_IA } from "@/lib/config-ia";
+ 
+ const Entrada = z.object({
+   dataInicio: z.string(),
+@@ -60,7 +61,9 @@ Para CADA atividade, devolva:
+ - horasPorDia: horas por dia de agenda. Cliente: sessões reduzidas de 2 a 4 horas. Interno: 4 a 8.
+ - horario: faixa de horário coerente com horasPorDia, ex.: "09:00 às 12:00", "14:00 às 17:00", "08:00 às 12:00", "08:00 às 17:00". Varie manhã/tarde de forma realista.
+ - intervaloDias: dias úteis de folga antes da atividade (0 a 5), para o cliente preparar dados, validar ou homologar entregas anteriores. Use 0 para atividades encadeadas diretamente.
+-- orientacao: orientação curta e prática (máx. 200 caracteres) ao gerente de projeto, em português, considerando o nome da atividade e as observações existentes (ex.: quem convocar, pré-requisitos, riscos). Se as observações já trouxerem uma instrução, reforce-a de forma acionável.
++- orientacao: ${ORIENTACOES_IA
++  ? `orientação curta e prática (máx. 200 caracteres) ao gerente de projeto, em português, considerando o nome da atividade e as observações existentes (ex.: quem convocar, pré-requisitos, riscos). Se as observações já trouxerem uma instrução, reforce-a de forma acionável.`
++  : "devolva sempre string vazia."}
+ Devolva todas as atividades recebidas, com o mesmo indice. Não invente atividades.`;
+ 
+ export const planejarAgendaIA = createServerFn({ method: "POST" })
+
+commit cbed7564d49154fb2c978bee9624d5e360f04220
+Author: gpt-engineer-app[bot] <159125892+gpt-engineer-app[bot]@users.noreply.github.com>
+Date:   2026-10-07 17:34:35 +0000
+
+    Changes
+
+diff --git a/src/lib/agenda-ia.functions.ts b/src/lib/agenda-ia.functions.ts
+new file mode 100644
+index 0000000..39e0ca6
+--- /dev/null
++++ b/src/lib/agenda-ia.functions.ts
+@@ -0,0 +1,139 @@
++import { createServerFn } from "@tanstack/react-start";
++import { z } from "zod";
++import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
++
++const Entrada = z.object({
++  dataInicio: z.string(),
++  dataFim: z.string(),
++  colaboradores: z.number(),
++  atividades: z
++    .array(
++      z.object({
++        indice: z.number(),
++        modulo: z.string(),
++        atividade: z.string().max(500),
++        responsavel: z.string().max(200),
++        esforco: z.number(),
++        observacoes: z.string().max(2000),
++      }),
++    )
++    .max(600),
++});
++
++export type PlanoAtividade = {
++  indice: number;
++  tipo: "cliente" | "interno";
++  horasPorDia: number;
++  horario: string;
++  intervaloDias: number;
++  orientacao: string;
++};
++
++const schema = {
++  type: "object",
++  additionalProperties: false,
++  required: ["atividades"],
++  properties: {
++    atividades: {
++      type: "array",
++      items: {
++        type: "object",
++        additionalProperties: false,
++        required: ["indice", "tipo", "horasPorDia", "horario", "intervaloDias", "orientacao"],
++        properties: {
++          indice: { type: "integer" },
++          tipo: { type: "string", enum: ["cliente", "interno"] },
++          horasPorDia: { type: "number" },
++          horario: { type: "string" },
++          intervaloDias: { type: "integer" },
++          orientacao: { type: "string" },
++        },
++      },
++    },
++  },
++};
++
++const INSTRUCOES = `Você é um gerente de projetos sênior de implantação de soluções HCM da Senior Sistemas.
++Receberá as atividades (folhas) de um cronograma, com esforço em horas, e o período do projeto.
++Para CADA atividade, devolva:
++- tipo: "cliente" se exige agenda com o cliente (reuniões, levantamentos, treinamentos, validações, homologações, acompanhamentos, kickoff); senão "interno" (parametrização, configuração, cargas feitas pelo consultor).
++- horasPorDia: horas por dia de agenda. Cliente: sessões reduzidas de 2 a 4 horas. Interno: 4 a 8.
++- horario: faixa de horário coerente com horasPorDia, ex.: "09:00 às 12:00", "14:00 às 17:00", "08:00 às 12:00", "08:00 às 17:00". Varie manhã/tarde de forma realista.
++- intervaloDias: dias úteis de folga antes da atividade (0 a 5), para o cliente preparar dados, validar ou homologar entregas anteriores. Use 0 para atividades encadeadas diretamente.
++- orientacao: orientação curta e prática (máx. 200 caracteres) ao gerente de projeto, em português, considerando o nome da atividade e as observações existentes (ex.: quem convocar, pré-requisitos, riscos). Se as observações já trouxerem uma instrução, reforce-a de forma acionável.
++Devolva todas as atividades recebidas, com o mesmo indice. Não invente atividades.`;
++
++export const planejarAgendaIA = createServerFn({ method: "POST" })
++  .middleware([requireSupabaseAuth])
++  .inputValidator((d) => Entrada.parse(d))
++  .handler(async ({ data }): Promise<{ plano: PlanoAtividade[]; erro?: string }> => {
++    const apiKey = process.env["LOVABLE_API_KEY"];
++    if (!apiKey) return { plano: [], erro: "IA não configurada." };
++    if (data.atividades.length === 0) return { plano: [] };
++
++    const entrada = `Período do projeto: ${data.dataInicio} a ${data.dataFim}. Colaboradores: ${data.colaboradores}.
++Atividades (JSON):
++${JSON.stringify(data.atividades)}`;
++
++    const resp = await fetch("https://ai.gateway.lovable.dev/v1/responses", {
++      method: "POST",
++      headers: {
++        "Content-Type": "application/json",
++        "Lovable-API-Key": apiKey,
++        "X-Lovable-AIG-SDK": "fetch",
++      },
++      body: JSON.stringify({
++        model: "openai/gpt-6-astra",
++        instructions: INSTRUCOES,
++        input: entrada,
++        stream: true,
++        store: false,
++        reasoning: { effort: "low", summary: "auto" },
++        include: ["reasoning.encrypted_content"],
++        text: { format: { type: "json_schema", name: "plano_agenda", strict: true, schema } },
++      }),
++    });
++
++    if (!resp.ok || !resp.body) {
++      const corpo = await resp.text().catch(() => "");
++      console.error("IA agenda falhou", resp.status, corpo.slice(0, 500));
++      const msg =
++        resp.status === 402
++          ? "Créditos de IA esgotados."
++          : resp.status === 429
++            ? "IA sobrecarregada, tente novamente em instantes."
++            : "Não foi possível consultar a IA.";
++      return { plano: [], erro: msg };
++    }
++
++    const leitor = resp.body.getReader();
++    const dec = new TextDecoder();
++    let buffer = "";
++    let texto = "";
++    for (;;) {
++      const { done, value } = await leitor.read();
++      if (done) break;
++      buffer += dec.decode(value, { stream: true });
++      const linhas = buffer.split("\n");
++      buffer = linhas.pop() ?? "";
++      for (const l of linhas) {
++        if (!l.startsWith("data:")) continue;
++        const p = l.slice(5).trim();
++        if (!p || p === "[DONE]") continue;
++        try {
++          const ev = JSON.parse(p) as { type?: string; delta?: string };
++          if (ev.type === "response.output_text.delta" && ev.delta) texto += ev.delta;
++        } catch {
++          /* ignora */
++        }
++      }
++    }
++
++    try {
++      const obj = JSON.parse(texto) as { atividades: PlanoAtividade[] };
++      return { plano: obj.atividades };
++    } catch {
++      console.error("IA agenda: resposta inválida", texto.slice(0, 300));
++      return { plano: [], erro: "A IA devolveu uma resposta inválida." };
++    }
++  });

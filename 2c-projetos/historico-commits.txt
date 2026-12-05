@@ -1,0 +1,435 @@
+7b4553e | 2026-12-04 23:38:06 +0000 | Estiliza Excel dos cronogramas com identidade visual da 2C
+70a43da | 2026-12-03 00:38:16 +0000 | Remove pontos de atenção duplicados entre regras e observações
+b9f7ecf | 2026-12-02 22:31:48 +0000 | Responsável mostra apenas o nome do consultor
+c3a10a7 | 2026-12-02 22:28:49 +0000 | Corrige tipos após exibir nomes dos consultores
+1deb890 | 2026-12-02 22:28:36 +0000 | Exibe nomes dos consultores no responsável e no resumo do cronograma
+263bd35 | 2026-12-02 18:17:37 +0000 | Dependências entre módulos e agenda única por consultor
+9c7ac52 | 2026-12-02 01:22:27 +0000 | Separa as escalas Mês e Quinzena no Gantt
+faeb2cd | 2026-12-02 01:14:01 +0000 | Adiciona gráfico de Gantt aos cronogramas com escalas e etapas recolhíveis
+8dedeb9 | 2026-12-02 01:06:57 +0000 | Permite recolher pontos de atenção e importar cronogramas Excel
+8cced05 | 2026-12-02 00:56:49 +0000 | Conclui checklist persistente de pontos de atenção
+d0d4254 | 2026-12-01 23:41:37 +0000 | Adicionou checklist de avisos
+c98fc3c | 2026-12-01 16:42:55 +0000 | Corrige tipo no teste do Ponto
+7536c17 | 2026-12-01 16:42:43 +0000 | Ponto: limite de 8h internas considera horas cheias
+373e166 | 2026-12-01 16:30:21 +0000 | Agrupa agendas do Ponto e reforça horários, Go Live e alertas ao GP
+9948b67 | 2026-12-01 16:21:44 +0000 | Work in progress
+eeec77d | 2026-11-28 15:40:04 +0000 | Ajusta Benefícios com folgas contextuais, integração agrupada e agendas detalhadas
+ef0f0e5 | 2026-11-28 15:35:09 +0000 | Update @lovable.dev/vite-tanstack-config to 2.28.0
+aa1c792 | 2026-11-28 15:35:04 +0000 | Work in progress
+d51fd2e | 2026-11-25 23:56:51 +0000 | Baixa o cronograma salvo em Excel direto de "Meus cronogramas"
+9e241f6 | 2026-11-25 01:55:10 +0000 | Agendas sempre em horas cheias; saldo menor que 1h é absorvido sem estourar 4h
+18ee7ee | 2026-11-25 01:50:14 +0000 | Redistribui saldo menor que 1h entre as últimas agendas em vez de abrir nova sessão
+bfd86ee | 2026-11-25 01:46:28 +0000 | Reverted to commit 63d3e2f732d1fd993afb8878bcaf22ceb7bbc561
+e1e2438 | 2026-11-25 01:43:55 +0000 | Saldo real menor que 1h é absorvido pela agenda anterior
+63d3e2f | 2026-11-25 01:26:20 +0000 | Agendas com cliente em blocos de 3 a 4h, sem sessões menores que 1h
+b51514a | 2026-11-24 23:47:15 +0000 | Comprime folgas para caber no prazo, alerta o GP e separa consultores de Migração e AP
+7d2f7a5 | 2026-11-24 21:10:20 +0000 | IA calibra os dias do cliente por atividade e recebe as regras da Solução do Ponto
+29d99d4 | 2026-11-19 00:57:02 +0000 | Corrige tipo na regra do Painel de Gestão
+ad2607c | 2026-11-19 00:56:48 +0000 | Painel de Gestão inicia após validação da migração e janela proporcional de validação dos postos
+646308a | 2026-11-19 00:41:11 +0000 | Aplica regras e dependências do Painel de Gestão no cronograma e na IA
+45b302f | 2026-11-19 00:02:22 +0000 | Remove indicadores duplicados das atividades com agendas
+4065eb9 | 2026-11-18 23:59:25 +0000 | Detalha múltiplas agendas em atividades filhas preservando esforço e fases
+585cc3a | 2026-11-18 23:21:01 +0000 | Corrige tipos do teste de Benefícios
+d924c8f | 2026-11-18 23:20:55 +0000 | Corrige tipos do teste de Benefícios
+03114b8 | 2026-11-18 23:20:39 +0000 | Aplica regras de Benefícios: levantamento em uma agenda, treinamentos até 3h com folga, Go Live em mês fechado alinhado à AP
+8956bcb | 2026-11-13 23:51:38 +0000 | Permite arrastar atividades nos cronogramas padrão com EDT automático
+ae657f6 | 2026-11-13 23:33:33 +0000 | Adiciona Meus cronogramas: salvar, abrir, renomear e excluir cronogramas
+8abb0a5 | 2026-11-13 23:31:21 +0000 | Update plan
+e625638 | 2026-11-13 23:31:21 +0000 | Changes
+00d4f9d | 2026-11-13 23:24:52 +0000 | Aplica dependências de Administração de Pessoal e fases mensais no cronograma
+ad6f67b | 2026-11-13 21:56:22 +0000 | Orientações ao GP geradas apenas sob demanda via botão
+d8b56b5 | 2026-11-13 21:52:25 +0000 | Orientações gerais ao GP com dependências entre atividades após gerar o cronograma
+f5b73e3 | 2026-11-13 21:50:19 +0000 | Update plan
+849281d | 2026-11-13 21:50:18 +0000 | Changes
+6338000 | 2026-11-13 21:48:14 +0000 | Update plan
+ac5836e | 2026-11-13 21:48:13 +0000 | Changes
+ff95ab6 | 2026-11-13 21:41:41 +0000 | Calcula esforços da Migração de Dados pela complexidade de Administração de Pessoal
+e75a3ab | 2026-11-13 21:32:58 +0000 | Organizar topo do cronograma em faixa de indicadores e barra de ferramentas
+7ba5288 | 2026-11-13 21:30:39 +0000 | Work in progress
+1fe455f | 2026-11-13 14:18:44 +0000 | Encadear atividades internas do consultor no mesmo dia, sem intervalo
+3571eef | 2026-11-13 13:46:34 +0000 | Assistente IA para ajustar o cronograma conforme o processo do cliente (ex.: recesso)
+e004e7d | 2026-11-13 13:42:58 +0000 | Update plan
+95f7e3e | 2026-11-13 13:42:58 +0000 | Changes
+c7b0fc2 | 2026-11-13 13:38:33 +0000 | Escolher colunas antes de exportar o cronograma para Excel
+8db105a | 2026-11-13 13:35:49 +0000 | Espaço do GP: tela cheia limpa só com a tabela do cronograma
+3e9b387 | 2026-11-13 13:18:23 +0000 | Maximizar cronograma em tela cheia real, cobrindo toda a aplicação
+d44f5b0 | 2026-11-13 13:13:03 +0000 | Botão para maximizar o cronograma em tela inteira
+3928b12 | 2026-11-13 13:07:35 +0000 | Incluir Migração de Dados automaticamente antes de Administração de Pessoal
+a8f5fe4 | 2026-11-13 12:53:22 +0000 | Registro acadêmico (TCC) da IA com Cadeia de Pensamento e painel Dados TCC
+4849670 | 2026-11-13 12:51:43 +0000 | Work in progress
+31a117d | 2026-11-05 22:19:56 +0000 | Add project north star
+ed98ed4 | 2026-11-05 22:19:42 +0000 | Orçamento: bloquear cálculo acima de 2.000 colaboradores com alerta de levantamento
+2fbb4c8 | 2026-10-27 20:13:26 +0000 | Removeu linha "Projetos HCM
+6df6005 | 2026-10-27 20:12:49 +0000 | Changes
+51bf656 | 2026-10-27 20:09:13 +0000 | Integrou menu Admin
+11a6b22 | 2026-10-27 20:08:59 +0000 | Changes
+230c975 | 2026-10-27 20:00:20 +0000 | Adicionou troca de senha
+463300e | 2026-10-27 20:00:12 +0000 | Changes
+21268a3 | 2026-10-27 19:59:59 +0000 | Changes
+4e8c7db | 2026-10-27 19:59:46 +0000 | Changes
+784a182 | 2026-10-27 19:59:30 +0000 | Changes
+168c94b | 2026-10-27 11:53:04 +0000 | Renomeou título da página
+e5d8650 | 2026-10-27 11:52:17 +0000 | Changes
+b935684 | 2026-10-27 11:49:45 +0000 | Reestruturou tela Novo Cronograma
+84ed0d6 | 2026-10-27 11:49:36 +0000 | Changes
+6779852 | 2026-10-27 01:32:50 +0000 | Aplicou design da 2C no site
+fedffaf | 2026-10-27 01:32:37 +0000 | Changes
+fcd2778 | 2026-10-27 01:22:43 +0000 | Ajustou layout de entrada
+33c912f | 2026-10-27 01:22:36 +0000 | Changes
+438485b | 2026-10-27 01:22:26 +0000 | Changes
+405dbc7 | 2026-10-27 01:16:26 +0000 | Renomeou app para 2C Projetos
+419ed97 | 2026-10-27 01:16:14 +0000 | Changes
+f7fbd93 | 2026-10-27 01:15:58 +0000 | Changes
+2dfae71 | 2026-10-27 01:15:35 +0000 | Changes
+ec2a882 | 2026-10-27 01:15:28 +0000 | Changes
+e57d287 | 2026-10-27 00:55:36 +0000 | Removeu "Esforço total
+dd226e6 | 2026-10-27 00:54:56 +0000 | Changes
+d305094 | 2026-10-27 00:52:13 +0000 | Ocultou colunas no zero
+62bbbc7 | 2026-10-27 00:52:08 +0000 | Changes
+6e61714 | 2026-10-27 00:39:10 +0000 | Adicionou botão e atalho Ctrl+D
+a347080 | 2026-10-27 00:39:04 +0000 | Changes
+a3ec800 | 2026-10-27 00:38:58 +0000 | Changes
+4c6dd1f | 2026-10-27 00:38:51 +0000 | Changes
+220b2e2 | 2026-10-27 00:38:46 +0000 | Changes
+228fcb5 | 2026-10-27 00:00:58 +0000 | Removeu questionários de geração
+c1e2cf3 | 2026-10-27 00:00:52 +0000 | Changes
+4636198 | 2026-10-27 00:00:46 +0000 | Changes
+7a7daf6 | 2026-10-27 00:00:39 +0000 | Changes
+4a16afd | 2026-10-27 00:00:35 +0000 | Changes
+6b8c5e9 | 2026-10-26 23:39:29 +0000 | Implementou etiquetas de módulos
+a0e426b | 2026-10-26 23:39:24 +0000 | Changes
+e4ccece | 2026-10-26 23:04:37 +0000 | Renomeou projeto via editor
+4070799 | 2026-10-26 23:04:34 +0000 | Changes
+41c9b0a | 2026-10-26 23:03:12 +0000 | Changes
+76fa32b | 2026-10-26 23:02:58 +0000 | Changes
+67e0f0f | 2026-10-22 23:34:49 +0000 | Adicionou movimento de colunas
+d04862d | 2026-10-22 23:34:43 +0000 | Changes
+23f6f73 | 2026-10-22 23:34:38 +0000 | Changes
+c40cd5d | 2026-10-22 23:34:33 +0000 | Changes
+7596e23 | 2026-10-22 23:25:33 +0000 | Refez layout cronograma
+f887042 | 2026-10-22 23:25:28 +0000 | Changes
+3c18d9b | 2026-10-22 23:25:24 +0000 | Changes
+b81850f | 2026-10-22 23:11:34 +0000 | Reordenou colunas e Status
+fbd20ce | 2026-10-22 23:11:26 +0000 | Changes
+5431a74 | 2026-10-22 23:11:19 +0000 | Changes
+b118e4e | 2026-10-22 23:04:15 +0000 | Renomeou cabeçalho "Horário da agenda
+9478592 | 2026-10-22 23:02:39 +0000 | Changes
+1e5bc12 | 2026-10-22 22:53:16 +0000 | Implementou cronograma do zero
+c347273 | 2026-10-22 22:53:07 +0000 | Changes
+8b42453 | 2026-10-22 22:52:31 +0000 | Changes
+495fa79 | 2026-10-22 22:52:21 +0000 | Changes
+069761c | 2026-10-22 22:52:04 +0000 | Changes
+c2d1317 | 2026-10-22 22:50:10 +0000 | Changes
+ec1d41e | 2026-10-22 22:49:40 +0000 | Changes
+09389f3 | 2026-10-22 15:00:41 +0000 | Renomeou "Ofertas" para Módulos
+968933d | 2026-10-22 14:59:39 +0000 | Changes
+aa235e7 | 2026-10-22 14:53:45 +0000 | Implementou tabela de ofertas
+700d29b | 2026-10-22 14:53:40 +0000 | Changes
+0a755f9 | 2026-10-22 14:53:29 +0000 | Changes
+7476bd9 | 2026-10-22 14:53:22 +0000 | Changes
+37135f7 | 2026-10-22 14:52:50 +0000 | Changes
+c7c9318 | 2026-10-22 14:49:38 +0000 | Lovable update
+f6af23b | 2026-10-22 14:49:20 +0000 | Work in progress
+6fb0aef | 2026-10-20 12:44:28 +0000 | Lovable update
+0d0ad4f | 2026-10-20 12:44:11 +0000 | Work in progress
+b36edfd | 2026-10-12 14:50:45 +0000 | Ajustou margem e esforço
+7925be4 | 2026-10-12 14:50:35 +0000 | Changes
+523dfcf | 2026-10-12 14:44:19 +0000 | Implementou cálculo de pontos
+d1d5280 | 2026-10-12 14:44:11 +0000 | Changes
+ff6b8ae | 2026-10-12 14:32:48 +0000 | Lovable update
+520fff8 | 2026-10-12 14:31:50 +0000 | Work in progress
+d4be57d | 2026-10-07 19:03:37 +0000 | Ajustou cronograma eSocial
+99c87e9 | 2026-10-07 19:03:18 +0000 | Changes
+ef72212 | 2026-10-07 18:14:28 +0000 | Desativou orientações da IA
+638b5e9 | 2026-10-07 18:13:19 +0000 | Changes
+3b7a2ed | 2026-10-07 18:13:11 +0000 | Changes
+00bc8be | 2026-10-07 17:48:13 +0000 | Arredondou horas das agendas
+b67eb29 | 2026-10-07 17:48:03 +0000 | Changes
+3287536 | 2026-10-07 17:47:47 +0000 | Changes
+4c25ace | 2026-10-07 17:37:10 +0000 | Implementou IA para agendas
+7d5f573 | 2026-10-07 17:35:32 +0000 | Changes
+bd853ee | 2026-10-07 17:35:26 +0000 | Changes
+c83fb35 | 2026-10-07 17:35:20 +0000 | Changes
+b6f2452 | 2026-10-07 17:35:11 +0000 | Changes
+7fc3081 | 2026-10-07 17:34:54 +0000 | Changes
+cbed756 | 2026-10-07 17:34:35 +0000 | Changes
+70831a9 | 2026-10-07 17:31:00 +0000 | Implementou IA de agendas
+d235bbc | 2026-10-07 17:30:14 +0000 | Work in progress
+7e9e765 | 2026-10-07 00:21:43 +0000 | Adicionou calendário e horário
+ee41ff2 | 2026-10-07 00:21:21 +0000 | Changes
+dc13fe8 | 2026-10-07 00:21:12 +0000 | Changes
+4f75dd0 | 2026-10-07 00:11:12 +0000 | Adicionou trava de 2000 cols
+2004aee | 2026-10-07 00:10:46 +0000 | Changes
+b8b96f9 | 2026-10-07 00:10:42 +0000 | Changes
+c81968c | 2026-10-07 00:02:07 +0000 | Sobrescreveu esforço estim. em Admin
+da5bf98 | 2026-10-07 00:01:56 +0000 | Changes
+a5fb0b3 | 2026-10-07 00:01:41 +0000 | Changes
+0785a3b | 2026-10-06 23:53:31 +0000 | Calculou Coef. de Complexidade
+5aa2009 | 2026-10-06 23:53:19 +0000 | Changes
+680ef64 | 2026-10-06 23:53:04 +0000 | Changes
+f80cd40 | 2026-10-06 23:52:55 +0000 | Changes
+fb275b9 | 2026-10-06 23:50:05 +0000 | Somou esforços filhos às mães
+5d58134 | 2026-10-06 23:49:51 +0000 | Changes
+f2b67bf | 2026-10-06 23:49:35 +0000 | Changes
+531b231 | 2026-10-06 23:48:57 +0000 | Atividades filhas somam esforços
+71a4d1b | 2026-10-06 23:48:20 +0000 | Work in progress
+b7686c5 | 2026-10-02 13:51:09 +0000 | Adicionou importação Excel
+675a73d | 2026-10-02 13:50:27 +0000 | Changes
+7b5eabd | 2026-10-02 13:41:18 +0000 | Adicionou coluna Esforço Máximo
+ab61c76 | 2026-10-02 13:40:09 +0000 | Changes
+06cc059 | 2026-10-02 13:39:35 +0000 | Changes
+cfe9175 | 2026-10-01 23:51:29 +0000 | Adicionou CRUD de módulos
+100ca67 | 2026-10-01 23:50:38 +0000 | Changes
+418ffc0 | 2026-10-01 23:50:00 +0000 | Changes
+9df0569 | 2026-10-01 23:49:51 +0000 | Changes
+a589077 | 2026-10-01 23:40:48 +0000 | Adicionou painel de admin
+2e50cf5 | 2026-10-01 23:40:35 +0000 | Changes
+50b3ed8 | 2026-10-01 23:40:27 +0000 | Changes
+20e33dc | 2026-10-01 23:40:15 +0000 | Changes
+610b80e | 2026-10-01 23:39:54 +0000 | Changes
+083938a | 2026-10-01 23:39:37 +0000 | Changes
+4b70497 | 2026-10-01 23:39:27 +0000 | Changes
+7c8a94c | 2026-10-01 23:29:50 +0000 | Otimizou módulos do gerador
+357aa85 | 2026-10-01 23:29:18 +0000 | Changes
+6379e50 | 2026-10-01 23:28:30 +0000 | Changes
+ae3c3b4 | 2026-10-01 23:28:25 +0000 | Changes
+036af2f | 2026-09-28 20:25:29 +0000 | Arredondou prazo para mês prox.
+7cd2633 | 2026-09-28 20:25:19 +0000 | Changes
+740eac7 | 2026-09-28 20:25:11 +0000 | Changes
+e9eece6 | 2026-09-28 20:25:06 +0000 | Changes
+dad5c85 | 2026-09-26 16:29:31 +0000 | Adicionou coef. complexidade
+3b12fd1 | 2026-09-26 16:28:54 +0000 | Changes
+b64c7f5 | 2026-09-26 16:28:41 +0000 | Changes
+01de1e2 | 2026-09-26 16:28:08 +0000 | Work in progress
+1ddf6ba | 2026-09-26 16:27:22 +0000 | Reverted to commit be28a425240b1f94b34b7d1c389cff0fec2d7941
+e8a8934 | 2026-09-26 16:25:30 +0000 | Inseriu coluna Fator no cronograma
+6630037 | 2026-09-26 16:25:09 +0000 | Changes
+be28a42 | 2026-09-26 13:21:05 +0000 | Ajustou tabelas do cronograma
+8a842ec | 2026-09-26 13:20:19 +0000 | Changes
+be76241 | 2026-09-26 13:19:45 +0000 | Changes
+7153028 | 2026-09-26 13:17:39 +0000 | Changes
+0880021 | 2026-09-26 12:48:55 +0000 | Adicionou Esforço base e Obs.
+061ccc8 | 2026-09-26 12:48:47 +0000 | Changes
+edc5345 | 2026-09-26 12:48:21 +0000 | Work in progress
+f7c9c87 | 2026-09-22 00:09:30 +0000 | Implementou cálculo de complexidade
+133d806 | 2026-09-22 00:09:19 +0000 | Changes
+fdf4529 | 2026-09-22 00:09:10 +0000 | Changes
+53c860a | 2026-09-22 00:09:00 +0000 | Changes
+db2263a | 2026-09-22 00:08:22 +0000 | Changes
+2f2fdbc | 2026-09-22 00:05:45 +0000 | Update plan
+2dbb665 | 2026-09-22 00:05:44 +0000 | Changes
+18928ea | 2026-09-21 23:47:33 +0000 | Adicionou margem de lucro
+06c5ac3 | 2026-09-21 23:47:22 +0000 | Changes
+bb1d364 | 2026-09-21 23:47:13 +0000 | Changes
+6c83e0f | 2026-09-21 23:47:00 +0000 | Changes
+5540a46 | 2026-09-21 23:46:39 +0000 | Changes
+29fd53f | 2026-09-21 23:46:32 +0000 | Changes
+83b72f9 | 2026-09-21 23:46:23 +0000 | Changes
+df4b39a | 2026-09-21 23:46:17 +0000 | Changes
+a9a24c6 | 2026-09-21 23:46:12 +0000 | Changes
+39989b7 | 2026-09-21 23:46:06 +0000 | Changes
+89579a6 | 2026-09-21 23:45:07 +0000 | Reverted to commit ab063c24a837f0f80c163246b3a5ebf4a3543676
+0fa4aec | 2026-09-21 23:38:47 +0000 | Adicionou margem de lucro
+b134126 | 2026-09-21 23:38:37 +0000 | Changes
+fec6900 | 2026-09-21 23:38:28 +0000 | Changes
+04474af | 2026-09-21 23:38:17 +0000 | Changes
+fce7fae | 2026-09-21 23:38:01 +0000 | Changes
+50904fa | 2026-09-21 23:37:48 +0000 | Changes
+5ac1413 | 2026-09-21 23:37:38 +0000 | Changes
+2a8f097 | 2026-09-21 23:37:32 +0000 | Changes
+ab063c2 | 2026-09-21 23:04:22 +0000 | Definiu cronograma padrão
+9934454 | 2026-09-21 23:03:39 +0000 | Changes
+28fa605 | 2026-09-21 22:44:27 +0000 | Adicionou colunas Início/Fim
+07f3d74 | 2026-09-21 22:43:42 +0000 | Changes
+61bf39e | 2026-09-21 22:43:18 +0000 | Changes
+830e053 | 2026-09-21 22:41:34 +0000 | Adicionou Início e Fim em export
+1cb7adf | 2026-09-21 22:41:29 +0000 | Changes
+03c445f | 2026-09-21 20:53:11 +0000 | Adicionou datas inicio/fim
+477a814 | 2026-09-21 20:52:58 +0000 | Changes
+7081fb8 | 2026-09-21 20:52:47 +0000 | Changes
+96b8eb7 | 2026-09-21 20:52:31 +0000 | Changes
+9e1adad | 2026-09-21 20:52:16 +0000 | Changes
+22e09dc | 2026-09-21 20:52:04 +0000 | Changes
+0fab93b | 2026-09-21 20:51:58 +0000 | Changes
+faaaaf0 | 2026-09-21 20:51:50 +0000 | Changes
+59e0062 | 2026-09-21 20:51:22 +0000 | Changes
+fb6fa86 | 2026-09-21 20:51:04 +0000 | Work in progress
+9dc0d8f | 2026-09-21 20:50:33 +0000 | Reverted to commit 765b29938483cdfc86705491dd5ecdf3627825c1
+3e10ea7 | 2026-09-21 20:33:37 +0000 | Adicionou datas ao cronograma
+3520de9 | 2026-09-21 20:32:51 +0000 | Changes
+81f09f6 | 2026-09-21 20:32:42 +0000 | Changes
+941e095 | 2026-09-21 20:32:27 +0000 | Changes
+5c4e399 | 2026-09-21 20:32:15 +0000 | Changes
+673b114 | 2026-09-21 20:32:03 +0000 | Changes
+f62240d | 2026-09-21 20:31:49 +0000 | Changes
+91b9b16 | 2026-09-21 20:31:40 +0000 | Changes
+74daf90 | 2026-09-21 20:31:30 +0000 | Changes
+3aa09ab | 2026-09-21 20:31:21 +0000 | Changes
+5a4279d | 2026-09-21 20:30:13 +0000 | Update plan
+1497926 | 2026-09-21 20:30:11 +0000 | Changes
+3022279 | 2026-09-21 20:29:59 +0000 | Changes
+4d5f66a | 2026-09-21 20:29:35 +0000 | Work in progress
+765b299 | 2026-09-15 23:03:40 +0000 | Adicionou cronograma Migração
+5d3f06b | 2026-09-15 23:03:34 +0000 | Changes
+9e46f15 | 2026-09-15 23:03:13 +0000 | Work in progress
+f7e0c29 | 2026-09-01 17:36:59 +0000 | Forçou ordem fixa do cronograma
+adbbe4a | 2026-09-01 17:36:43 +0000 | Changes
+9fe02fb | 2026-09-01 17:36:39 +0000 | Changes
+a6dcb96 | 2026-09-01 17:35:41 +0000 | Update plan
+71ca6cb | 2026-09-01 17:35:37 +0000 | Changes
+4038126 | 2026-09-01 17:15:44 +0000 | Ordenou módulos por prioridade
+59461f1 | 2026-09-01 17:15:21 +0000 | Changes
+d2277f8 | 2026-09-01 17:14:04 +0000 | Reverted to commit bcb8cfd85d6a9eeaade0242e859b02aed71af161
+07b5536 | 2026-09-01 16:10:26 +0000 | Ordenou módulos do cronograma
+fff768b | 2026-09-01 16:10:13 +0000 | Changes
+bcb8cfd | 2026-09-01 16:05:50 +0000 | Atualizou perguntas do Ponto
+6138644 | 2026-09-01 16:05:33 +0000 | Changes
+027167c | 2026-09-01 16:05:17 +0000 | Changes
+5afc0d0 | 2026-09-01 16:05:06 +0000 | Work in progress
+9191ae1 | 2026-08-28 00:32:13 +0000 | Removiu dependência folha
+d33d1d4 | 2026-08-28 00:31:42 +0000 | Changes
+88ec22f | 2026-08-28 00:26:44 +0000 | Implementou filtro cronograma B.E.
+690475a | 2026-08-28 00:26:39 +0000 | Changes
+b63f65d | 2026-08-28 00:26:31 +0000 | Changes
+24d0ba0 | 2026-08-28 00:26:23 +0000 | Changes
+8bc157c | 2026-08-28 00:26:12 +0000 | Changes
+ecb6f2c | 2026-08-28 00:25:56 +0000 | Changes
+bafb809 | 2026-08-28 00:08:20 +0000 | Adicionou observações nas férias
+38b3b1c | 2026-08-28 00:07:48 +0000 | Changes
+32cfa39 | 2026-08-28 00:01:51 +0000 | Removeu Pré-Requisitos em GP
+b648962 | 2026-08-28 00:01:29 +0000 | Changes
+e25d1de | 2026-08-28 00:00:25 +0000 | Reverted to commit 67245f917f9e4a4529156ebc6f646e7723f542a3
+47991c9 | 2026-08-27 18:40:40 +0000 | Corrigiu lógica do cronograma
+c72ea15 | 2026-08-27 18:36:33 +0000 | Changes
+4fa8604 | 2026-08-27 18:32:44 +0000 | Removed prerequisites and notes
+cdc4cc1 | 2026-08-27 18:31:51 +0000 | Changes
+55193fa | 2026-08-27 18:30:14 +0000 | Reverted to commit 67245f917f9e4a4529156ebc6f646e7723f542a3
+7278243 | 2026-08-27 18:25:29 +0000 | Removeu pré-requisitos e obs.
+a4b3386 | 2026-08-27 18:21:37 +0000 | Changes
+bae4145 | 2026-08-27 18:21:14 +0000 | Changes
+67245f9 | 2026-08-27 18:13:16 +0000 | Organizou lógica dos questionários
+e8f6d77 | 2026-08-27 18:13:04 +0000 | Changes
+88ea3b7 | 2026-08-27 18:12:54 +0000 | Changes
+3441e20 | 2026-08-27 18:12:35 +0000 | Changes
+aa8eb2d | 2026-08-26 20:37:57 +0000 | Adicionou exportação para Excel
+aba9320 | 2026-08-26 20:37:47 +0000 | Changes
+1d4eafc | 2026-08-26 20:37:41 +0000 | Changes
+4ce3ba1 | 2026-08-26 20:37:31 +0000 | Changes
+58dfd8e | 2026-08-26 20:37:22 +0000 | Changes
+b21f369 | 2026-08-26 19:57:09 +0000 | Adicionou campo id e admin
+bcb242f | 2026-08-26 19:55:55 +0000 | Changes
+f99fd65 | 2026-08-26 19:55:50 +0000 | Changes
+92d27ab | 2026-08-26 19:55:42 +0000 | Changes
+d36399d | 2026-08-26 19:55:35 +0000 | Changes
+1d1abf6 | 2026-08-26 19:54:42 +0000 | Changes
+9695c59 | 2026-08-26 19:54:27 +0000 | Changes
+044726c | 2026-08-26 19:54:17 +0000 | Changes
+e211632 | 2026-08-26 19:54:05 +0000 | Changes
+af79df8 | 2026-08-26 19:53:57 +0000 | Changes
+452f7fb | 2026-08-26 19:53:45 +0000 | Changes
+08c0e70 | 2026-08-26 19:53:32 +0000 | Changes
+6a1b46e | 2026-08-26 19:53:15 +0000 | Changes
+d543bbc | 2026-08-26 19:52:49 +0000 | Changes
+5fd18a7 | 2026-08-26 19:52:17 +0000 | Changes
+73b070a | 2026-08-26 19:51:46 +0000 | Changes
+380cf3b | 2026-08-26 19:50:08 +0000 | Update plan
+9653379 | 2026-08-26 19:49:58 +0000 | Changes
+3751516 | 2026-08-26 19:41:06 +0000 | Update plan
+3252b2e | 2026-08-26 19:40:55 +0000 | Changes
+2b39efb | 2026-08-26 19:25:13 +0000 | Removeu "não sei" dos campos
+cbd2e45 | 2026-08-26 19:25:07 +0000 | Changes
+2ebb336 | 2026-08-26 19:24:55 +0000 | Changes
+bae855d | 2026-08-26 19:24:46 +0000 | Changes
+844aa0d | 2026-08-26 19:24:25 +0000 | Work in progress
+2b0a211 | 2026-08-17 22:47:54 +0000 | Removeu módulo e ajustou QG
+c3f5454 | 2026-08-17 22:47:41 +0000 | Changes
+637e656 | 2026-08-17 22:41:11 +0000 | Adicionou perguntas obrigatórias
+5470556 | 2026-08-17 22:41:02 +0000 | Changes
+74d6e34 | 2026-08-17 22:40:53 +0000 | Changes
+6f98a04 | 2026-08-17 22:40:44 +0000 | Changes
+31d04c4 | 2026-08-17 22:40:36 +0000 | Changes
+ad63d8e | 2026-08-17 22:40:30 +0000 | Changes
+ebfb9ec | 2026-08-17 22:40:20 +0000 | Changes
+ddc63a0 | 2026-08-17 22:40:06 +0000 | Changes
+f98c7bc | 2026-08-17 22:39:59 +0000 | Changes
+763b15c | 2026-08-17 22:39:43 +0000 | Changes
+429785e | 2026-08-17 22:39:26 +0000 | Changes
+456ff4e | 2026-08-17 22:27:29 +0000 | Atualizou questionários modu
+012b5e7 | 2026-08-17 22:27:20 +0000 | Changes
+758f279 | 2026-08-17 22:27:09 +0000 | Changes
+eb0cafb | 2026-08-17 22:26:58 +0000 | Changes
+1eb6829 | 2026-08-17 22:26:48 +0000 | Changes
+94bf008 | 2026-08-17 22:26:42 +0000 | Changes
+d00dbad | 2026-08-17 22:26:32 +0000 | Changes
+9cd55d6 | 2026-08-17 22:26:15 +0000 | Changes
+90fd8a5 | 2026-08-17 22:14:03 +0000 | Adicionou perguntas padrão
+e4d2add | 2026-08-17 22:13:50 +0000 | Changes
+eb44294 | 2026-08-17 22:13:41 +0000 | Changes
+ae2cccd | 2026-08-17 22:13:34 +0000 | Changes
+9850636 | 2026-08-17 22:13:27 +0000 | Changes
+d1d0277 | 2026-08-17 22:13:14 +0000 | Changes
+1a7382a | 2026-08-17 22:12:59 +0000 | Changes
+ee9f26b | 2026-08-17 22:12:43 +0000 | Changes
+be66d67 | 2026-08-17 22:12:33 +0000 | Changes
+f5816a9 | 2026-08-17 22:12:13 +0000 | Changes
+1ac2c2f | 2026-08-17 21:12:40 +0000 | Added AP helpers and logic
+3de804c | 2026-08-17 21:11:21 +0000 | Changes
+d7fda58 | 2026-08-17 21:11:01 +0000 | Changes
+cfaf715 | 2026-08-17 21:10:51 +0000 | Changes
+9d1f59c | 2026-08-17 21:10:42 +0000 | Changes
+69577a7 | 2026-08-17 21:10:34 +0000 | Changes
+1a44c5f | 2026-08-17 21:10:24 +0000 | Changes
+1d1b6a1 | 2026-08-17 21:10:06 +0000 | Changes
+d1d8e48 | 2026-08-17 21:09:59 +0000 | Changes
+1ac1bff | 2026-08-17 21:09:46 +0000 | Changes
+d34ee1a | 2026-08-17 21:09:36 +0000 | Changes
+5788405 | 2026-08-17 21:08:46 +0000 | Changes
+d0d3bf3 | 2026-08-17 21:06:52 +0000 | Update plan
+4790813 | 2026-08-17 21:06:44 +0000 | Changes
+51b223a | 2026-08-17 20:47:11 +0000 | Update plan
+58a17b3 | 2026-08-17 20:47:00 +0000 | Changes
+bf1c284 | 2026-08-17 19:20:34 +0000 | Atualizou geração + edição
+ecf438a | 2026-08-17 19:19:16 +0000 | Changes
+fbd1b5c | 2026-08-17 19:18:19 +0000 | Changes
+18e0945 | 2026-08-17 19:17:46 +0000 | Changes
+e698b6d | 2026-08-17 19:17:39 +0000 | Changes
+41bdef3 | 2026-08-17 19:17:26 +0000 | Changes
+dabee30 | 2026-08-17 19:16:19 +0000 | Changes
+be3a219 | 2026-08-17 19:15:27 +0000 | Work in progress
+c497a8a | 2026-08-06 13:51:03 +0000 | Modernizou interface SaaS
+b9e5d8c | 2026-08-06 13:50:53 +0000 | Changes
+be009ee | 2026-08-06 13:50:49 +0000 | Changes
+40ea35b | 2026-08-06 13:50:24 +0000 | Changes
+424c42d | 2026-08-06 13:49:36 +0000 | Changes
+e1d3f27 | 2026-08-06 13:49:28 +0000 | Changes
+6acac41 | 2026-08-06 13:48:40 +0000 | Changes
+7c7d180 | 2026-08-06 13:48:32 +0000 | Changes
+15e6615 | 2026-08-06 13:48:24 +0000 | Changes
+150821f | 2026-08-06 13:48:14 +0000 | Changes
+601cfcc | 2026-08-06 13:48:01 +0000 | Changes
+691e397 | 2026-08-06 13:36:51 +0000 | Atualizou design e módulos
+a01cf60 | 2026-08-06 13:36:38 +0000 | Changes
+2be6fb0 | 2026-08-06 13:36:29 +0000 | Changes
+b8c366e | 2026-08-06 13:36:26 +0000 | Changes
+6ac1bae | 2026-08-06 13:36:05 +0000 | Changes
+856b790 | 2026-08-06 13:35:57 +0000 | Changes
+229c697 | 2026-08-06 13:35:30 +0000 | Changes
+2f63416 | 2026-08-06 13:35:01 +0000 | Changes
+cc26005 | 2026-08-06 13:34:33 +0000 | Changes
+fa7fa0c | 2026-08-06 13:34:05 +0000 | Work in progress
+f0adb3a | 2026-08-05 18:42:56 +0000 | Corrigiu login admin
+9d31bcf | 2026-08-05 18:42:45 +0000 | Changes
+2a7cb54 | 2026-08-05 18:42:33 +0000 | Changes
+71226c1 | 2026-08-05 18:32:14 +0000 | Permitiu editar/excluir usuários
+bd6af5d | 2026-08-05 18:32:00 +0000 | Changes
+8054488 | 2026-08-05 18:31:37 +0000 | Changes
+35fd806 | 2026-08-05 18:31:20 +0000 | Changes
+5fd7b96 | 2026-08-05 18:31:09 +0000 | Changes
+1a7d86c | 2026-08-05 18:31:01 +0000 | Changes
+b33af17 | 2026-08-05 18:24:03 +0000 | Fixed auth & RLS issues
+085eb70 | 2026-08-05 18:23:55 +0000 | Changes
+55c40ec | 2026-08-05 18:23:47 +0000 | Changes
+dcdd214 | 2026-08-05 18:23:29 +0000 | Changes
+9912b7c | 2026-08-05 18:13:01 +0000 | Habilitou login e admin
+12c2b10 | 2026-08-05 18:12:43 +0000 | Work in progress
+4681b32 | 2026-08-01 12:16:05 +0200 | template: tanstack_start_ts_current-ef9d4b21c54a
