@@ -1,4 +1,4 @@
-# 2C · Projetos — TCC
+# 2C · Projetos — TCC-empresa
 
 Gerador híbrido de cronogramas para projetos HCM do Senior Sistemas: regras determinísticas combinadas com um modelo de linguagem (Lovable AI Gateway, Structured Outputs com Zod) para planejamento de agendas, ajustes e orientações ao Gerente de Projetos.
 
