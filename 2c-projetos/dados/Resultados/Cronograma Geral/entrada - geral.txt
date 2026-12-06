@@ -1,0 +1,6 @@
+Qtd de colaboradores: 600 colaboradores
+Início: 01/01/2027
+Fim: 30/06/2027
+Venda: R$ 50.000,00
+Custo: R$ 15.000,00
+Impostos: 15%
